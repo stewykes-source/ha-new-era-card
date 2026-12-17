@@ -1,4 +1,4 @@
-// New Era Card v35 — premium custom Lovelace UI, video-style.
+// New Era Card v36 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -103,7 +103,28 @@ class NewEraCard extends HTMLElement {
     const gridLabel=gridW<-20?"Exporting":gridW>20?"Importing":"Grid idle";
     let body = "";
 
-    if (view === "battery") {
+    if (view === "solar") {
+      body = head("Solar", "6.4kWp across 16 panels on the roof.") + `
+      <div class="battlayout">
+        <div class="panelunit"><div class="panelgrid">${"<i></i>".repeat(24)}</div>
+          <div class="panel-in"><div class="battpct">${n(c.solar)}<span class="unitw">W</span></div>
+          <div class="battstat">${solarW>20?"Generating now":"Not generating"}</div></div>
+        </div>
+        <div class="battinfo">
+          <div class="label">Generated today</div>
+          <div class="big">${n(c.solar_today,2)}<span>kWh</span></div>
+          <div class="battrows">
+            <div class="kv"><span>House using</span><b>${n(c.home_load)}W</b></div>
+            <div class="kv"><span>Battery</span><b>${n(c.soc)}% · ${battW>20?Math.round(battW)+"W charging":battW<-20?Math.abs(Math.round(battW))+"W to house":"idle"}</b></div>
+            <div class="kv"><span>Grid</span><b>${gridLabel} ${Math.abs(Math.round(gridW))}W</b></div>
+            <div class="kv"><span>Export rate</span><b>${p(c.export_rate)}p/kWh</b></div>
+            <div class="kv"><span>Sun</span><b>${s(c.sun)==="above_horizon"?"Up — daylight":"Down — night"}</b></div>
+          </div>
+          <div class="guardchips"><span>16 panels</span><span>6.4kWp array</span>
+          <span>Solar surplus bar ${n(c.solar_threshold,0)}p</span></div>
+        </div>
+      </div>`;
+    } else if (view === "battery") {
       const bstat = battW>20?"Charging":battW<-20?"Powering the house":"Idle";
       const est = Math.abs(battW)>20 ? (()=>{const hrs=(battW>0?(100-soc):soc)/100*3.2256/(Math.abs(battW)/1000);
         return hrs>8?(battW>0?"trickle charging":"sipping power"):"~"+(hrs<1?Math.round(hrs*60)+" min":hrs.toFixed(1)+" hrs")+(battW>0?" to full":" of battery left");})() : "";
@@ -218,7 +239,7 @@ class NewEraCard extends HTMLElement {
           <circle class="sfdot" cx="700" cy="560" r="10"/><circle class="sfdot" cx="885" cy="500" r="10"/>
           <circle class="sfdot" cx="1540" cy="930" r="10"/>
         </svg>
-        <a class="pin pin-solar" href="/new-era-test/battery${kioskQ}" data-view="battery">${I.sun}<span>Solar<b>${n(c.solar)}W</b></span></a>
+        <a class="pin pin-solar" href="/new-era-test/solar${kioskQ}" data-view="solar">${I.sun}<span>Solar<b>${n(c.solar)}W</b></span></a>
         <a class="pin pin-house" href="/new-era-test/overview${kioskQ}" data-view="overview">${I.home}<span>House<b>${n(c.home_load)}W</b></span></a>
         <a class="pin pin-batt" href="/new-era-test/battery${kioskQ}" data-view="battery">${I.bolt}<span>Battery ${n(c.soc)}% · ${n(c.voltage,1)}V<b>${Math.abs(Math.round(battW))}W ${battW<-20?"to house":battW>20?"charging":"idle"}</b></span></a>
         <a class="pin pin-grid" href="/new-era-test/octopus${kioskQ}" data-view="octopus">${I.grid}<span>${gridLabel}<b>${Math.abs(Math.round(gridW))}W · ${p(c.export_rate)}p out</b></span></a>
@@ -644,6 +665,17 @@ class NewEraCard extends HTMLElement {
       .guardchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
       .guardchips span{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
         border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:650;color:#dbe7f2}
+    
+      .panelunit{position:relative;width:420px;height:460px;border-radius:36px;overflow:hidden;
+        background:linear-gradient(160deg,#16263e,#0a1424);border:1px solid rgba(251,191,36,.4);
+        box-shadow:0 30px 80px rgba(0,0,0,.55)}
+      .panelgrid{position:absolute;inset:18px;display:grid;grid-template-columns:repeat(4,1fr);
+        grid-template-rows:repeat(6,1fr);gap:8px;opacity:.55}
+      .panelgrid i{border-radius:8px;background:linear-gradient(150deg,#274b7a,#12263f);
+        border:1px solid rgba(147,197,253,.35)}
+      .panel-in{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;gap:10px}
+      .unitw{font-size:40px;font-weight:700}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
