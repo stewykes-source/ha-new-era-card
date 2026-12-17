@@ -1,4 +1,4 @@
-// New Era Card v16 — premium custom Lovelace UI, video-style.
+// New Era Card v17 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -197,7 +197,7 @@ class NewEraCard extends HTMLElement {
       <section class="hero split"><div>${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
         <div class="heroinfo"><div class="label">Battery · ${s(c.battery_status)}</div>
         <div class="big">${n(c.battery_power)}<span>W</span></div>
-        <div class="note statusline">${num(c.battery_power)<0?"Battery is covering the house":num(c.battery_power)>0?"Battery is charging":"House is running on solar/grid"} · export ${s(c.worthwhile)==="on"?"worthwhile now":"not worthwhile yet"} · cars ready at ${n(c.ioniq_level)}% / ${n(c.niro_level)}%</div><div class="note">Overnight floor 50% · discharge tonight ${onoff(c.discharge_tonight)}${(()=>{const w=num(c.battery_power); if(Math.abs(w)<20) return ""; const kwh=(w<0?soc:100-soc)/100*3.2256; const h=kwh*1000/Math.abs(w); return " · ~"+(h<1?Math.round(h*60)+" min":h.toFixed(1)+" hrs")+(w<0?" of battery left":" to full");})()}</div><div class="spark" data-spark></div>
+        <div class="note statusline">${num(c.battery_power)<0?"Battery is covering the house":num(c.battery_power)>0?"Battery is charging":"House is running on solar/grid"} · export ${s(c.worthwhile)==="on"?"worthwhile now":"not worthwhile yet"} · cars ready at ${n(c.ioniq_level)}% / ${n(c.niro_level)}%</div><div class="note">Overnight floor 50% · discharge tonight ${onoff(c.discharge_tonight)}${(()=>{const w=num(c.battery_power); if(Math.abs(w)<20) return ""; const kwh=(w<0?soc:100-soc)/100*3.2256; const h=kwh*1000/Math.abs(w); if(h>8) return w<0?" · sipping power":" · trickle charging"; return " · ~"+(h<1?Math.round(h*60)+" min":h.toFixed(1)+" hrs")+(w<0?" of battery left":" to full");})()}</div><div class="spark" data-spark></div>
         ${bar(soc)}<div class="row"><span>Today £${n(c.cost_today,2)} in</span>
         <span>£${n(c.earnings_today,2)} earned</span></div></div></section>
       <section class="panel flowpanel"><div class="label">Power flow · live</div>
@@ -426,6 +426,18 @@ class NewEraCard extends HTMLElement {
       }
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap"><div class="inner">${body}</div></div>`;
+    const wrapEl = this.shadowRoot.querySelector(".wrap");
+    if (wrapEl) { let tx=null;
+      wrapEl.addEventListener("touchstart", e=>{tx=e.touches[0].clientX;}, {passive:true});
+      wrapEl.addEventListener("touchend", e=>{ if(tx===null) return; const dx=e.changedTouches[0].clientX-tx; tx=null;
+        if (Math.abs(dx)<70) return;
+        const order=["overview","battery","octopus","cars","voice","system"];
+        const i=order.indexOf(this._view); const j=i+(dx<0?1:-1);
+        if (j<0||j>=order.length) return;
+        const link=this.shadowRoot.querySelector(`nav a[data-view="${order[j]}"]`);
+        if (link) link.click();
+      }, {passive:true});
+    }
     this.shadowRoot.querySelectorAll("nav a[data-view]").forEach(a => {
       a.addEventListener("click", (e) => {
         e.preventDefault();
