@@ -1,4 +1,4 @@
-// New Era Card v22 — premium custom Lovelace UI, video-style.
+// New Era Card v23 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -202,6 +202,12 @@ class NewEraCard extends HTMLElement {
         ${bar(soc)}<div class="row"><span>Today £${n(c.cost_today,2)} in</span>
         <span>£${n(c.earnings_today,2)} earned</span></div></div></section>
       <section class="panel flowpanel"><div class="label">Power flow · live</div>
+        <div class="housepanel"><img src="https://stewykes-source.github.io/ha-new-era-card/house.jpg" alt="">
+          <span class="callout co-solar">Solar <b>${n(c.solar)}W</b></span>
+          <span class="callout co-house">House <b>${n(c.home_load)}W</b></span>
+          <span class="callout co-batt">Battery <b>${n(c.soc)}%</b></span>
+          <span class="callout co-grid">${gridLabel} <b>${Math.abs(Math.round(gridW))}W</b></span>
+        </div>
         <div class="flow">${flow(I.sun,"Solar",n(c.solar)+"W","amber"+(solarW>20?"":" dim"))}
         ${wire(solarWire)}${flow(I.home,"House",n(c.home_load)+"W","blue")}
         ${wire(battWire)}${flow(I.bolt,battLabel,Math.abs(Math.round(battW))+"W","green"+(Math.abs(battW)>20?"":" dim"))}
@@ -477,6 +483,19 @@ class NewEraCard extends HTMLElement {
       .ringbig{font-weight:800;letter-spacing:-2px}
       .chip{border-radius:999px;background:rgba(255,255,255,.06)}
       .eyebrow{color:#2dd4bf;letter-spacing:2.2px}
+    
+      .housepanel{position:relative;border-radius:18px;overflow:hidden;margin:10px 0 14px;
+        border:1px solid rgba(255,255,255,.1);background:#101b2c}
+      .housepanel img{width:100%;height:230px;object-fit:cover;object-position:center 42%;display:block}
+      .housepanel:after{content:"";position:absolute;inset:0;
+        background:linear-gradient(180deg,rgba(7,10,15,.18),transparent 35%,transparent 62%,rgba(7,10,15,.55))}
+      .callout{position:absolute;z-index:2;font-size:12px;font-weight:650;color:#e8f2fb;
+        background:rgba(8,13,20,.72);border:1px solid rgba(45,212,191,.45);border-radius:999px;
+        padding:6px 11px;backdrop-filter:blur(8px)}
+      .callout b{color:#2dd4bf;font-variant-numeric:tabular-nums}
+      .co-solar{top:12px;right:12px}.co-house{top:12px;left:12px}
+      .co-batt{bottom:12px;left:12px}.co-grid{bottom:12px;right:12px}
+      @media(min-width:1020px){.housepanel img{height:250px}}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
