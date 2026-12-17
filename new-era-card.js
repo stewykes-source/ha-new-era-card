@@ -1,4 +1,4 @@
-// New Era Card v42 — premium custom Lovelace UI, video-style.
+// New Era Card v43 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -242,7 +242,7 @@ class NewEraCard extends HTMLElement {
             <div class="kv"><span>"What's the solar doing?"</span><b>${n(c.solar)}W</b></div>
           </div>
           <div class="guardchips"><span>Private — no cloud</span><span>Tap Assist in HA to talk</span>
-          <span>Test pending: deselect Device control</span></div>
+          <span>Barry is answering</span></div>
         </div>
       </div>`;
     } else if (view === "system") {
