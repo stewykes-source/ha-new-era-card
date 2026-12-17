@@ -1,4 +1,4 @@
-// New Era Card v30 — premium custom Lovelace UI, video-style.
+// New Era Card v31 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -117,7 +117,7 @@ class NewEraCard extends HTMLElement {
         <span class="callout co-solar">Solar <b>${n(c.solar)}W</b></span>
         <span class="callout co-batt2">Battery <b>${n(c.soc)}%</b></span>
         <span class="callout co-grid">${gridLabel} <b>${Math.abs(Math.round(gridW))}W</b></span>
-        <img class="heroimg" src="https://stewykes-source.github.io/ha-new-era-card/house.jpg" alt=""><div class="heroring">${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
+        <img class="heroimg" src="https://stewykes-source.github.io/ha-new-era-card/house-hires.jpg" alt=""><div class="heroring">${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
         <div class="heroinfo"><div class="label">${s(c.battery_status)}</div>
         <div class="big">${n(c.battery_power)}<span>W</span></div>
         <div class="note">Negative means powering the house. Floor tonight 50% ·
@@ -523,7 +523,7 @@ class NewEraCard extends HTMLElement {
     
       .wrap[data-view="overview"]{background:
         linear-gradient(180deg,rgba(5,8,13,.62),rgba(5,8,13,.38) 34%,rgba(5,8,13,.78) 82%),
-        url("https://stewykes-source.github.io/ha-new-era-card/house.jpg") center 38%/cover no-repeat!important}
+        url("https://stewykes-source.github.io/ha-new-era-card/house-hires.jpg") center 38%/cover no-repeat!important}
       .wrap[data-view="overview"] .herohouse{background:transparent;border-color:rgba(255,255,255,.14)}
       .wrap[data-view="overview"] .heroimg{opacity:.0}
       .wrap[data-view="overview"] .card,.wrap[data-view="overview"] .flowpanel,
@@ -582,6 +582,16 @@ class NewEraCard extends HTMLElement {
         padding:18px 6px!important}
       .hero{padding:10px 6px!important}
       .grid{gap:8px 28px!important}
+    
+      .pin-solar{top:10%;right:5%;left:auto}
+      .pin-house{top:44%;left:54%}
+      .pin-batt{top:60%;left:2%;bottom:auto}
+      .pin-grid{bottom:18%;right:3%;top:auto}
+      .pin-car{top:40%;right:4%;bottom:auto}
+      .pin-money{top:3%;left:3%}
+      .pin-voice{top:22%;left:3%}
+      .pin{font-size:14px}
+      .pin b{font-size:18px}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
