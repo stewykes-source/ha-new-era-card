@@ -1,4 +1,4 @@
-// New Era Card v46 — premium custom Lovelace UI, video-style.
+// New Era Card v47 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only except Barry tap-to-talk (hass-action assist). No service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -230,7 +230,7 @@ class NewEraCard extends HTMLElement {
       <div class="battlayout">
         <div class="barryunit"><button class="orb bigorb orbbtn" data-assist aria-label="Tap to talk to Barry"><span class="orbmic">🎙</span><span class="orbtap">Tap to talk</span></button>
           <div class="carname">Barry</div>
-          <div class="battstat">Local AI · Gemma 4 E2B · on the phone</div>
+          <div class="battstat">Local AI · Qwen2.5 3B · on the phone</div>
         </div>
         <div class="battinfo">
           <div class="label">Try asking</div>
