@@ -19,14 +19,14 @@ const sun=new THREE.DirectionalLight(0xffe3b3,2.4); sun.position.set(-8,14,7); s
 const M=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function box(w,h,d,c,x=0,y=0,z=0,ry=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;scene.add(m);return m}
 // plot, driveway front (+z), garden back (-z)
-box(18,.25,20,0x24543a,0,-.13,0); box(7,.08,7.5,0x39424e,2.2,.02,6.4); box(2,.08,5,0x9aa3ad,-2.6,.02,5.4);
+box(18,.25,22,0x24543a,0,-.13,-1); box(9.4,.08,7.5,0xb9bec4,0,.02,6.4); box(3.5,.07,9,0x8f979e,-6.2,.015,4.5);
 box(18,.06,2.2,0x222a33,0,.01,11.2);
 // house body
-box(9,5.4,7,0xb98a68,0,2.7,0); box(9.3,.35,7.3,0xe8e2d8,0,5.45,0);
+box(9,5.4,7,0xa85038,0,2.7,0); box(9.3,.35,7.3,0xe8e2d8,0,5.45,0);
 // pitched roof prism
 const roofShape=new THREE.Shape(); roofShape.moveTo(-3.9,0); roofShape.lineTo(3.9,0); roofShape.lineTo(0,2.7); roofShape.closePath();
 const roofGeo=new THREE.ExtrudeGeometry(roofShape,{depth:9.6,bevelEnabled:false});
-const roof=new THREE.Mesh(roofGeo,M(0x2c3542,.95)); roof.rotation.y=Math.PI/2; roof.position.set(4.8,5.6,0); roof.castShadow=true; scene.add(roof);
+const roof=new THREE.Mesh(roofGeo,M(0x5a4234,.95)); roof.rotation.y=Math.PI/2; roof.position.set(4.8,5.6,0); roof.castShadow=true; scene.add(roof);
 // solar panels on slopes: front 10 (5x2), back 6 (3x2)
 const panelMat=new THREE.MeshStandardMaterial({color:0x123a6e,roughness:.25,metalness:.35,emissive:0x0a2c66,emissiveIntensity:.45});
 function panels(cols,front){const slope=Math.atan2(2.7,3.9);
@@ -40,21 +40,25 @@ const winMat=new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffb84d,em
 function win(x,y,z,ry=0,w=1.25,h=1.25){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.08),winMat);m.position.set(x,y,z);m.rotation.y=ry;scene.add(m)}
 [-3.2,-1.1,2.6].forEach(x=>win(x,3.9,3.53)); win(3.4,1.8,3.53,0,1.7,1.5); win(-3.4,1.8,3.53,0,1.7,1.5);
 [-2.8,0,2.8].forEach(x=>win(x,3.9,-3.53)); win(-2.2,1.8,-3.53,0,2.2,1.6);
-box(1.05,2.3,.12,0x173a5e,-.4,1.15,3.55); box(1.05,2.3,.12,0x173a5e,2.2,1.15,-3.55);
+box(1.05,2.3,.12,0xb91c1c,0,1.15,3.55); box(1.05,2.3,.12,0x173a5e,2.2,1.15,-3.55);
 // battery + Zappi on side wall, cars on driveway
 box(.35,1.7,1.1,0xeef2f5,4.68,1.15,1.4); box(.3,.8,.55,0x37d99a,4.68,1.5,-.4);
 function car(x,z,c){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(1.85,.62,4.1),M(c,.35));b.position.y=.62;b.castShadow=true;g.add(b);
  const cab=new THREE.Mesh(new THREE.BoxGeometry(1.65,.58,2.1),M(0x16232f,.2));cab.position.set(0,1.16,-.15);g.add(cab);
  [[-.82,1.3],[.82,1.3],[-.82,-1.3],[.82,-1.3]].forEach(([wx,wz])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.25,20),M(0x111111));w.rotation.z=Math.PI/2;w.position.set(wx,.36,wz);g.add(w)});
  g.position.set(x,0,z);scene.add(g)}
-car(1.1,6.7,0x7d9b76); car(3.6,6.7,0x8b95a1);
+car(-1.6,6.7,0xc0c6cc); car(1.8,6.7,0xf3f4f6);
+box(.9,2.2,.9,0x9c4630,-4.1,7.6,0); // chimney south end of ridge
+box(6,2.6,3,0xa85038,0,1.3,-5); // rear extension
+box(.25,.8,6,0x9c4630,-4.9,.4,6.2); // low boundary wall
+const dish=new THREE.Mesh(new THREE.CircleGeometry(.42,20),M(0xd7dde3,.5)); dish.position.set(3.2,4.1,3.58); scene.add(dish);
 // trees/fence back
 [[-7,-6],[7,-7],[-7.5,3],[7.5,-2]].forEach(([x,z])=>{box(.35,1.6,.35,0x5b3a24,x,.8,z);
  const s=new THREE.Mesh(new THREE.SphereGeometry(1.25,18,14),M(0x2f7a4a));s.position.set(x,2.5,z);s.castShadow=true;scene.add(s)});
 box(17,1.1,.18,0x6b4a2f,0,.55,-9.2);
 // family avatar marker at door (Vicki home)
 const av=new THREE.Mesh(new THREE.SphereGeometry(.42,24,18),new THREE.MeshStandardMaterial({color:0x37d99a,emissive:0x37d99a,emissiveIntensity:.8}));
-av.position.set(-.4,1.0,4.6); scene.add(av);
+av.position.set(0,1.0,4.6); scene.add(av);
 // orbit drag
 let az=.65,pol=1.02,dist=24,spin=true,drag=null,pinch=0;
 function cam(){camera.position.set(dist*Math.sin(pol)*Math.sin(az),dist*Math.cos(pol)+2,dist*Math.sin(pol)*Math.cos(az));camera.lookAt(0,2.4,0)}
