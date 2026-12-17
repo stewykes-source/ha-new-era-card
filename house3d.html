@@ -141,9 +141,9 @@ const solarTex = ()=>canvasTex(256,288,(g,w,h)=>{
 });
 
 const slabTex = (rx,ry)=>canvasTex(512,256,(g,w,h)=>{
-  g.fillStyle='#9aa0a2'; g.fillRect(0,0,w,h);
-  for(let i=0;i<5000;i++){ const v=rnd(125,190)|0;
-    g.fillStyle=`rgba(${v},${v},${v},.4)`; g.fillRect(rnd(0,w),rnd(0,h),2,2); }
+  g.fillStyle='#b98d84'; g.fillRect(0,0,w,h);
+  for(let i=0;i<5000;i++){ const v=rnd(150,205)|0;
+    g.fillStyle=`rgba(${v},${v*.78|0},${v*.72|0},.45)`; g.fillRect(rnd(0,w),rnd(0,h),2,2); }
   g.strokeStyle='#6e7476'; g.lineWidth=5;
   for(let x=0;x<=w;x+=128){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,h); g.stroke(); }
   g.beginPath(); g.moveTo(0,h/2); g.lineTo(w,h/2); g.stroke();
@@ -169,6 +169,16 @@ const fenceTex = (rx,ry)=>canvasTex(512,256,(g,w,h)=>{
   g.fillStyle='rgba(0,0,0,.22)'; g.fillRect(0,h*.16,w,12); g.fillRect(0,h*.78,w,12);
 },rx,ry);
 
+
+const blockTex = (rx,ry)=>canvasTex(512,256,(g,w,h)=>{ // buff/stone large blocks, conservatory dwarf wall
+  g.fillStyle='#8a7a68'; g.fillRect(0,0,w,h);
+  const bh=64,bw=170;
+  for(let y=0;y<h/bh;y++)for(let x=-1;x<w/bw+1;x++){const ox=(y%2)*bw/2;
+    g.fillStyle=`rgb(${rnd(165,195)|0},${rnd(135,160)|0},${rnd(105,130)|0})`;
+    g.fillRect(x*bw+ox+3,y*bh+3,bw-6,bh-6);
+    for(let i=0;i<260;i++){g.fillStyle=`rgba(90,70,55,${rnd(.05,.25)})`;g.fillRect(x*bw+ox+rnd(4,bw-6),y*bh+rnd(4,bh-6),2,2);}}
+},rx,ry);
+
 /* ---------- materials & helpers ---------- */
 const std = (opts)=>new THREE.MeshStandardMaterial(opts);
 const plain = (c,r=.85,m=0)=>std({color:c,roughness:r,metalness:m});
@@ -184,13 +194,15 @@ const grassMat   = std({map:grassTex(7,7), roughness:1});
 const gravelMat  = std({map:gravelTex(3,3), roughness:1});
 const fenceMat   = std({map:fenceTex(6,1), roughness:.95});
 const solarMat   = std({map:solarTex(), roughness:.22, metalness:.45});
-const frameMat   = plain(0x3a2a20,.62);              // dark-brown window frames
+const frameMat   = plain(0xf7f8f8,.5);               // NEW white uPVC window frames (all elevations)
 const glassMat   = std({color:0x9fc6dd, roughness:.08, metalness:.55,
                         emissive:0x39586e, emissiveIntensity:.28});
-const sillMat    = plain(0xd8d2c6,.9);
+const sillMat    = plain(0xf7f8f8,.6);
 const darkMetal  = plain(0x23282c,.55,.35);
 const aluMat     = plain(0xb9c1c7,.35,.7);
 const whiteMat   = plain(0xf2f4f5,.6);
+const blockMat   = std({map:blockTex(2.2,1), roughness:.95});
+const chromeMat  = plain(0xd7dde2,.22,.9);
 
 function add(parent, mesh, x=0,y=0,z=0, rx=0,ry=0,rz=0){
   mesh.position.set(x,y,z); mesh.rotation.set(rx,ry,rz);
@@ -238,7 +250,7 @@ box(world, 9.8, .14, 6.6, concreteMat, 0,.07,6.75);
 box(world, 9.8, .1, .9, concreteMat, 0,.05,10.35);
 // back garden lawn + patio
 box(world, 11.5, .1, 10.5, grassMat, 0,.02,-11.6);
-box(world, 7.4, .13, 3.0, patioMat, 0,.08,-7.9);
+box(world, 4.9, .13, 5.6, patioMat, 2.35,.08,-6.3); // pink/grey slabs beside conservatory
 // side path (right) to garden gate
 box(world, 1.0, .1, 13.5, concreteMat, 5.35,.05,-.4);
 
@@ -354,33 +366,55 @@ placeWindow(1.35,1.35,2,  2.85, 4.25, FZ);
 /* front ground: windows either side of the door */
 placeWindow(1.9,1.5,3, -2.85, 1.95, FZ);
 placeWindow(1.9,1.5,3,  2.85, 1.95, FZ);
-/* back upper + ground */
-placeWindow(1.5,1.3,2, -2.7, 4.25, BZ, Math.PI);
-placeWindow(1.5,1.3,2,  2.7, 4.25, BZ, Math.PI);
-placeWindow( .8,1.1,1,  0.0, 4.35, BZ, Math.PI);
+/* back upper (photo2): wide 2-pane left-from-garden (+x), small centre-right; right half above conservatory */
+placeWindow(1.55,1.35,2,  2.75, 4.3, BZ, Math.PI);
+placeWindow( .8,1.15,1,   0.65, 4.35, BZ, Math.PI);
+placeWindow(1.55,1.35,2, -2.75, 4.3, BZ, Math.PI);
+/* back ground small windows right of back door (photo2) */
+placeWindow(.85,1.15,1, 1.75, 1.95, BZ, Math.PI);
+placeWindow(.85,1.15,1, 0.55, 1.95, BZ, Math.PI);
 /* side windows */
 placeWindow(1.1,1.2,2,  HW/2+.03, 4.2, -.8,  Math.PI/2);
 placeWindow(1.1,1.2,2, -HW/2-.03, 4.2,  .6, -Math.PI/2);
 placeWindow( .7,.9,1,  -HW/2-.03, 2.2, -1.6, -Math.PI/2);
 
-/* ---------- central red front door ---------- */
+/* ---------- teal composite front door (photo4) ---------- */
 const door = new THREE.Group(); door.position.set(0,0,FZ); house.add(door);
-box(door, 1.24, 2.42, .14, frameMat, 0, 1.35, 0);                  // frame
-const doorMat = plain(0xa51f24,.42);
-box(door, 1.04, 2.24, .09, doorMat, 0, 1.32, .05);                 // leaf
-[1.92,1.28,.62].forEach(y=>{                                       // raised panels
-  box(door, .78,.5,.035, plain(0x8f1a1f,.45), 0,y,.1);
-  box(door, .62,.36,.04, doorMat, 0,y,.105);
+box(door, 1.3, 2.5, .16, whiteMat, 0, 1.39, 0);                     // white frame
+const doorMat = plain(0x12808a,.38);                                // teal/turquoise composite
+box(door, 1.08, 2.32, .1, doorMat, 0, 1.34, .06);                   // leaf
+/* arched leaded glass: canvas texture with diamond pattern */
+const leadTex = canvasTex(256,160,(g,w,h)=>{
+  g.fillStyle='#dfe9e4'; g.fillRect(0,0,w,h);
+  for(let i=0;i<2600;i++){g.fillStyle=`rgba(150,170,165,${rnd(.1,.4)})`;g.fillRect(rnd(0,w),rnd(0,h),2,2);}
+  g.fillStyle='#4c5a58'; g.fillRect(0,h*.78,w,h*.22);
+  g.strokeStyle='#eef3f1'; g.lineWidth=5;
+  const diamond=(cx,cy,s)=>{g.beginPath();g.moveTo(cx,cy-s);g.lineTo(cx+s*.72,cy);g.lineTo(cx,cy+s);g.lineTo(cx-s*.72,cy);g.closePath();g.stroke();};
+  diamond(w*.34,h*.52,42); diamond(w*.66,h*.52,42);
+  g.beginPath();g.moveTo(8,h*.78);g.lineTo(w-8,h*.78);g.moveTo(w/2,6);g.lineTo(w/2,h*.3);
+  g.moveTo(8,h*.45);g.lineTo(w*.2,h*.2);g.moveTo(w-8,h*.45);g.lineTo(w*.8,h*.2);g.stroke();
+  g.strokeStyle='#12808a'; g.lineWidth=16; g.strokeRect(0,0,w,h);
 });
-plane(door, .5,.34, glassMat, 0, 2.18, .1);                        // glazed top light
-box(door, .56,.4,.03, frameMat, 0,2.18,.085);
-plane(door, .46,.3, glassMat, 0, 2.18, .105);
-box(door, .42,.09,.04, plain(0xc9a227,.3,.85), 0,.98,.11);         // letterbox
-const knob = add(door, new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),
-  plain(0xc9a227,.25,.9)), .4,1.28,.14);
-box(door, .05,.3,.04, plain(0xc9a227,.3,.85), .4,1.28,.1);         // handle plate
-box(door, 1.5,.14,.62, sillMat, 0,.07,.32);                        // step
-box(door, 1.7,.07,.9, concreteMat, 0,.035,.45);
+const archShape = new THREE.Shape();
+archShape.moveTo(-.4,-.28); archShape.lineTo(-.4,.08);
+archShape.quadraticCurveTo(-.4,.34,0,.36); archShape.quadraticCurveTo(.4,.34,.4,.08);
+archShape.lineTo(.4,-.28); archShape.closePath();
+const archGlass = new THREE.Mesh(new THREE.ShapeGeometry(archShape),
+  std({map:leadTex,roughness:.25,metalness:.15}));
+archGlass.position.set(0,2.02,.125); door.add(archGlass);
+box(door, .92,.09,.04, doorMat, 0,1.68,.11);                        // rail under glass
+[-.33,0,.33].forEach(x=>{                                           // three tall vertical panels
+  box(door, .27,1.18,.035, plain(0x0e6d76,.42), x,.98,.11);
+  box(door, .19,1.06,.04, doorMat, x,.98,.115);
+});
+box(door, .46,.09,.045, chromeMat, 0,.3,.12);                       // chrome letterbox, bottom
+box(door, .055,.42,.04, chromeMat, .42,1.22,.12);                   // handle backplate
+box(door, .3,.045,.05, chromeMat, .3,1.32,.15);                     // chrome lever, right
+box(door, 1.55,.16,.68, plain(0x8f9290,.95), 0,.08,.36);            // concrete step
+/* black video doorbell on brick, left of door */
+box(house, .13,.3,.07, plain(0x111417,.45), -.92,1.62,FZ+.05);
+cyl(house, .035,.035,.03, plain(0x2b3a44,.3,.5), -.92,1.7,FZ+.1, Math.PI/2);
+cyl(house, .04,.04,.03, plain(0x3a4147,.4), -.92,1.52,FZ+.1, Math.PI/2);
 
 /* satellite dish, right of front wall at first-floor level */
 const dishG = new THREE.Group(); dishG.position.set(3.95,4.15,FZ+.12); house.add(dishG);
@@ -395,20 +429,83 @@ box(dishG, .08,.5,.08, darkMetal, 0,-.32,-.1);                     // wall mount
 box(house, .46,.62,.12, whiteMat, 1.05,1.25,FZ+.03);
 box(house, .34,.24,.04, plain(0x1d2f3d,.5), -.95,2.15,FZ+.04);
 
-/* ---------- rear extension ---------- */
-const ext = new THREE.Group(); ext.position.set(-.4,0,-5.1); world.add(ext);
-box(ext, 6.2, 2.75, 3.1, brickMat, 0, 1.5, 0);
-box(ext, 6.5, .18, 3.4, plain(0x3c3f42,.9), 0, 2.98, 0);           // flat roof
-box(ext, 6.5, .22, .1, plain(0x2e2a26,.8), 0, 2.9, -1.68);         // fascia
-cyl(ext, .07,.07, 6.5, darkMetal, 0, 2.78, -1.74, 0,0,Math.PI/2);  // gutter
-cyl(ext, .05,.05, 2.7, darkMetal, 2.95, 1.45, -1.62);              // downpipe
-/* patio doors + extension window, garden side */
-const pd = new THREE.Group(); pd.position.set(-1.1,0,-1.58); pd.rotation.y=Math.PI; ext.add(pd);
-box(pd, 2.5, 2.25, .12, frameMat, 0, 1.28, 0);
-[-.6,.6].forEach(x=>{ plane(pd, 1.08, 2.02, glassMat, x, 1.28, .07);
-  box(pd, .05,.5,.05, aluMat, x>0?-.12:.12, 1.25, .1); });
-const ew = windowUnit(1.5,1.25,2); ew.position.set(1.85,1.75,-1.58); ew.rotation.y=Math.PI; ext.add(ew);
-const ew2 = windowUnit(1.0,1.1,1); ew2.position.set(3.13,1.8,.2); ew2.rotation.y=Math.PI/2; ext.add(ew2);
+/* ---------- rear: half-width conservatory, RIGHT from garden = -x half ----------
+   Front is +z; from garden (-z) looking toward house (+z), screen-right is -x.
+   So conservatory occupies x in [-4.5,0]; exposed rear wall/back door at +x. */
+const cons = new THREE.Group(); cons.position.set(-2.25,0,-5.2); world.add(cons);
+/* dwarf wall: half-height buff/stone large blocks */
+box(cons, 4.5, 1.08, .24, blockMat, 0,.54,-1.7);                    // garden end
+box(cons, .24, 1.08, 3.4, blockMat, 2.13,.54,0);                    // patio side
+box(cons, .24, 1.08, 3.4, blockMat, -2.13,.54,0);                   // outer side
+box(cons, 4.5, 2.62, .18, blockMat, 0,1.31,1.68);                   // house-side infill (against wall)
+/* solid flat roof + timber fascia */
+box(cons, 4.85, .16, 3.85, plain(0x33373b,.92), 0,2.78,0);
+box(cons, 4.85, .24, .1, plain(0x9a7a52,.85), 0,2.64,-1.92);       // timber fascia, garden end
+box(cons, .1, .24, 3.85, plain(0x9a7a52,.85), 2.42,2.64,0);
+box(cons, .1, .24, 3.85, plain(0x9a7a52,.85), -2.42,2.64,0);
+/* white window with top transom opener (photo1/3) */
+function consWindow(w,h,transoms=1){
+  const g=new THREE.Group();
+  box(g,w+.14,h+.14,.12,whiteMat,0,0,0);
+  plane(g,w,h,glassMat,0,0,.07);
+  box(g,w,.08,.06,whiteMat,0,h*.28,.08);                            // transom rail
+  for(let i=1;i<transoms;i++) box(g,.07,h*.22,.06,whiteMat,-w/2+w*i/transoms,h*.39,.08);
+  box(g,w+.28,.1,.26,whiteMat,0,-h/2-.11,.06);                      // sill
+  return g;
+}
+/* garden elevation (-z end): central full-height glass door flanked by windows (photo1) */
+const cDoor=new THREE.Group(); cDoor.position.set(0,0,-1.74); cDoor.rotation.y=Math.PI; cons.add(cDoor);
+box(cDoor,1.06,2.5,.14,whiteMat,0,1.31,0);
+plane(cDoor,.86,2.28,glassMat,0,1.3,.08);
+box(cDoor,.92,.08,.06,whiteMat,0,2.18,.09);                         // transom above door glass
+box(cDoor,.26,.04,.05,chromeMat,.3,1.22,.12);                       // lever handle
+box(cDoor,1.2,.09,.3,whiteMat,0,.05,.1);                            // threshold
+[-1.55,1.55].forEach(x=>{
+  const w=consWindow(1.35,1.42,1); w.position.set(x,1.82,-1.74); w.rotation.y=Math.PI; cons.add(w);
+});
+/* patio side elevation (+x face): standard window (photo2) */
+const sideW=consWindow(1.7,1.42,1); sideW.position.set(2.26,1.82,-.55); sideW.rotation.y=Math.PI/2; cons.add(sideW);
+const sideW2=consWindow(1.1,1.42,1); sideW2.position.set(2.26,1.82,1.05); sideW2.rotation.y=Math.PI/2; cons.add(sideW2);
+/* outer side elevation (-x face): wide window, two top transoms (photo3) */
+const endW=consWindow(2.1,1.42,2); endW.position.set(-2.26,1.82,-.3); endW.rotation.y=-Math.PI/2; cons.add(endW);
+
+/* ---------- exposed rear wall details (photo2, +x half) ---------- */
+/* white back door: glazed top, panel bottom */
+const bDoor=new THREE.Group(); bDoor.position.set(3.15,0,BZ); bDoor.rotation.y=Math.PI; house.add(bDoor);
+box(bDoor,1.08,2.32,.14,whiteMat,0,1.3,0);
+plane(bDoor,.78,.92,glassMat,0,1.78,.08);
+box(bDoor,.82,.78,.05,whiteMat,0,.62,.07);
+box(bDoor,.64,.6,.06,plain(0xe8ebec,.6),0,.62,.085);
+box(bDoor,.26,.04,.05,chromeMat,.34,1.22,.12);
+box(bDoor,1.3,.1,.5,plain(0x9a9d9b,.95),0,.05,.3);
+/* grey soil pipe, vertical centre + horizontal branch + white waste pipe */
+const soilMat=plain(0x5c6165,.7);
+cyl(world,.085,.085,5.5,soilMat,1.08,2.9,-3.72);
+cyl(world,.075,.075,1.9,soilMat,1.95,3.55,-3.72,0,0,Math.PI/2-.06);
+cyl(world,.04,.04,2.6,whiteMat,2.25,3.18,-3.7,0,0,Math.PI/2-.1);
+[1.6,3.0,4.6].forEach(y=>cyl(world,.1,.1,.09,plain(0xe8ebec,.6),1.08,y,-3.72));
+/* brown downpipe at conservatory junction */
+cyl(world,.06,.06,5.4,plain(0x4a3226,.7),-.28,2.85,-3.74);
+cyl(world,.06,.06,2.7,plain(0x4a3226,.7),-.28,1.4,-4.05);
+/* manhole cover on patio */
+box(world,.95,.04,1.25,plain(0x3c4145,.85),2.7,.16,-6.6);
+box(world,.8,.045,.08,plain(0x565c61,.8),2.7,.165,-6.6,0,.7);
+box(world,.8,.045,.08,plain(0x565c61,.8),2.7,.165,-6.6,0,-.7);
+/* garden table on patio */
+const tbl=new THREE.Group(); tbl.position.set(1.25,0,-5.1); world.add(tbl);
+box(tbl,1.35,.07,.95,plain(0x2e3236,.6),0,.78,0);
+[[-.58,-.38],[.58,-.38],[-.58,.38],[.58,.38]].forEach(([x,z])=>
+  cyl(tbl,.025,.025,.78,darkMetal,x,.39,z,0,0,x>0?.12:-.12));
+/* red picket fence on low brick wall, left from garden = +x boundary */
+box(world,.26,.5,5.4,brickWall,4.85,.25,-6.1);
+box(world,.36,.08,5.4,sillMat,4.85,.54,-6.1);
+for(let z=-8.65;z<=-3.6;z+=.34){
+  box(world,.07,.95,.2,plain(0x8a3324,.85),4.85,1.05,z);
+  const tip=add(world,new THREE.Mesh(new THREE.ConeGeometry(.13,.18,4),plain(0x8a3324,.85)),4.85,1.6,z);
+  tip.rotation.y=Math.PI/4;
+}
+box(world,.05,.09,5.3,plain(0x7c2d20,.85),4.8,1.28,-6.1);
+box(world,.05,.09,5.3,plain(0x7c2d20,.85),4.8,.82,-6.1);
 
 /* ---------- battery + Zappi placeholder, right side wall ---------- */
 const batt = new THREE.Group(); batt.position.set(HW/2+.22,0,1.5); batt.rotation.y=Math.PI/2; world.add(batt);
