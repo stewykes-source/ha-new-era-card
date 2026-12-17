@@ -1,6 +1,6 @@
-// New Era Card v43 — premium custom Lovelace UI, video-style.
+// New Era Card v44 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
-// Display-only. No controls, no service calls, no secrets.
+// Display-only except Barry tap-to-talk (hass-action assist). No service calls, no secrets.
 class NewEraCard extends HTMLElement {
   setConfig(config) {
     this._config = Object.assign({
@@ -228,7 +228,7 @@ class NewEraCard extends HTMLElement {
     } else if (view === "voice") {
       body = head("Barry", "Talk to the house.") + `
       <div class="battlayout">
-        <div class="barryunit"><div class="orb bigorb"></div>
+        <div class="barryunit"><button class="orb bigorb orbbtn" data-assist aria-label="Tap to talk to Barry"><span class="orbmic">🎙</span><span class="orbtap">Tap to talk</span></button>
           <div class="carname">Barry</div>
           <div class="battstat">Local AI · Qwen2.5 0.5B · on the phone</div>
         </div>
@@ -241,7 +241,7 @@ class NewEraCard extends HTMLElement {
             <div class="kv"><span>"How much is the house using?"</span><b>${n(c.home_load)}W</b></div>
             <div class="kv"><span>"What's the solar doing?"</span><b>${n(c.solar)}W</b></div>
           </div>
-          <div class="guardchips"><span>Private — no cloud</span><span>Tap Assist in HA to talk</span>
+          <div class="guardchips"><span>Private — no cloud</span><span>Tap Barry to talk</span>
           <span>Barry is answering</span></div>
         </div>
       </div>`;
@@ -773,6 +773,10 @@ class NewEraCard extends HTMLElement {
         box-shadow:0 30px 80px rgba(0,0,0,.55)}
       .sysunit{background:linear-gradient(180deg,#12202e,#0a141e);border-color:rgba(45,212,191,.4)}
       .bigorb{width:150px;height:150px}
+      .orbbtn{border:0;cursor:pointer;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+      .orbbtn:active{transform:scale(.97)}
+      .orbmic{font-size:34px;line-height:1}
+      .orbtap{font-size:13px;font-weight:700;letter-spacing:.04em}
       .syspct{font-size:56px}
       .askrows{margin-top:8px}
       .ontext{color:#6ee7b7}
@@ -812,6 +816,12 @@ class NewEraCard extends HTMLElement {
           window.scrollTo(0,0);
         }, 170);
       });
+    });
+    const assistEl = this.shadowRoot.querySelector("[data-assist]");
+    if (assistEl) assistEl.addEventListener("click", () => {
+      const ev = new Event("hass-action", {bubbles:true, composed:true});
+      ev.detail = {config:{tap_action:{action:"assist",pipeline_id:"preferred",start_listening:true}}, action:"tap"};
+      this.dispatchEvent(ev);
     });
     const sparkEl = this.shadowRoot.querySelector("[data-spark]");
     if (sparkEl && hass.callApi) {
