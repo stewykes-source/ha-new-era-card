@@ -1,4 +1,4 @@
-// New Era Card v34 — premium custom Lovelace UI, video-style.
+// New Era Card v35 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -104,38 +104,38 @@ class NewEraCard extends HTMLElement {
     let body = "";
 
     if (view === "battery") {
+      const bstat = battW>20?"Charging":battW<-20?"Powering the house":"Idle";
+      const est = Math.abs(battW)>20 ? (()=>{const hrs=(battW>0?(100-soc):soc)/100*3.2256/(Math.abs(battW)/1000);
+        return hrs>8?(battW>0?"trickle charging":"sipping power"):"~"+(hrs<1?Math.round(hrs*60)+" min":hrs.toFixed(1)+" hrs")+(battW>0?" to full":" of battery left");})() : "";
       body = head("Battery", "Voltage is the truth; percentage is the estimate.") + `
-      <section class="hero split herohouse">
-        <svg class="solixflow" viewBox="0 0 1000 560" preserveAspectRatio="none">
-          <path class="sf ${solarW>20?"on":""}" d="M640,90 C560,170 470,210 390,300"/>
-          <path class="sf ${battW<-20?"on rev":battW>20?"on":""}" d="M300,360 C380,340 450,330 540,360"/>
-          <path class="sf ${gridW>20?"on rev":gridW<-20?"on":""}" d="M540,380 C680,400 800,420 920,450"/>
-          <path class="sf ${num(c.zappi_power)>200?"on":""}" d="M560,400 C660,450 760,480 860,500"/>
-          <circle class="sfdot" cx="640" cy="90" r="7"/><circle class="sfdot" cx="300" cy="360" r="7"/>
-          <circle class="sfdot" cx="920" cy="450" r="7"/><circle class="sfdot" cx="860" cy="500" r="7"/>
-        </svg>
-        <span class="callout co-solar">Solar <b>${n(c.solar)}W</b></span>
-        <span class="callout co-batt2">Battery <b>${n(c.soc)}%</b></span>
-        <span class="callout co-grid">${gridLabel} <b>${Math.abs(Math.round(gridW))}W</b></span>
-        <img class="heroimg" src="https://stewykes-source.github.io/ha-new-era-card/house-hires.jpg" alt=""><div class="heroring">${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
-        <div class="heroinfo"><div class="label">${s(c.battery_status)}</div>
-        <div class="big">${n(c.battery_power)}<span>W</span></div>
-        <div class="note">Negative means powering the house. Floor tonight 50% ·
-        discharge tonight ${onoff(c.discharge_tonight)} · running ${onoff(c.discharge_running)}</div>
-        ${bar(soc)}<div class="row"><span>Min SOC now ${n(c.min_soc)}%</span>
-        <span>Export worthwhile: ${s(c.worthwhile)==="on"?"Yes":"No"}</span></div></div></section>
-      <div class="grid">
-        ${tile(I.sun,"Solar",n(c.solar)+"W","6.4kWp array")}
-        ${tile(I.home,"House",n(c.home_load)+"W","Grid "+n(c.grid_net)+"W")}
-        ${tile(I.grid,"Grid flow",n(c.grid_import_power)+"W in",n(c.grid_export_power)+"W out")}
-        ${tile(I.pound,"Export now",p(c.export_rate)+"p","Day bar "+n(c.evening_threshold,0)+"p · night "+n(c.overnight_threshold,0)+"p")}
-      </div>
-      <section class="panel"><div class="label">Guard rails · read-only</div>
-        <div class="kv"><span>Day export bar</span><b>${n(c.evening_threshold,0)}p</b></div>
-        <div class="kv"><span>Night export bar</span><b>${n(c.overnight_threshold,0)}p</b></div>
-        <div class="kv"><span>Solar surplus bar</span><b>${n(c.solar_threshold,0)}p</b></div>
-        <div class="kv"><span>Minimum volts</span><b>${n(c.min_volts,1)}V</b></div>
-        <div class="kv"><span>Night cycle</span><b>23:30–04:00 · hold to 05:30</b></div></section>`;
+      <div class="battlayout">
+        <div class="battunit">
+          <div class="battfill" style="height:${Math.max(3,Math.min(100,soc))}%"></div>
+          <div class="battunit-in"><div class="battpct">${n(c.soc)}%</div>
+          <div class="battvolts">${n(c.voltage,1)} volts</div>
+          <div class="battstat">${bstat}${est?" · "+est:""}</div></div>
+        </div>
+        <div class="battinfo">
+          <div class="label">Battery power</div>
+          <div class="big">${Math.abs(Math.round(battW))}<span>W ${battW>20?"in":battW<-20?"out":""}</span></div>
+          <div class="floorbar"><i style="width:${Math.max(2,Math.min(100,soc))}%"></i>
+            <em style="left:${n(c.min_soc)}%"></em></div>
+          <div class="row"><span>Floor now ${n(c.min_soc)}% · tonight 50%</span>
+          <span>Export worthwhile: ${s(c.worthwhile)==="on"?"Yes":"No"}</span></div>
+          <div class="battrows">
+            <div class="kv"><span>Solar</span><b>${n(c.solar)}W</b></div>
+            <div class="kv"><span>House</span><b>${n(c.home_load)}W</b></div>
+            <div class="kv"><span>Grid</span><b>${gridLabel} ${Math.abs(Math.round(gridW))}W</b></div>
+            <div class="kv"><span>Export now</span><b>${p(c.export_rate)}p</b></div>
+            <div class="kv"><span>Discharge tonight</span><b>${onoff(c.discharge_tonight)} · running ${onoff(c.discharge_running)}</b></div>
+          </div>
+          <div class="guardchips"><span>Day bar ${n(c.evening_threshold,0)}p</span>
+          <span>Night bar ${n(c.overnight_threshold,0)}p</span>
+          <span>Solar surplus ${n(c.solar_threshold,0)}p</span>
+          <span>Min ${n(c.min_volts,1)}V</span>
+          <span>Cycle 23:30–04:00</span></div>
+        </div>
+      </div>`;
     } else if (view === "octopus") {
       const worth = s(c.worthwhile) === "on";
       const imp = num(c.import_rate)*100, exp = num(c.export_rate)*100, nxt = num(c.next_rate)*100;
@@ -617,6 +617,33 @@ class NewEraCard extends HTMLElement {
       .backpill{display:inline-flex;margin:14px 0 2px;background:rgba(8,13,20,.68);
         border:1px solid rgba(45,212,191,.45);color:#fff;border-radius:999px;
         padding:9px 18px;text-decoration:none;font-weight:700;font-size:14px}
+    
+      .battlayout{display:grid;grid-template-columns:340px 1fr;gap:44px;align-items:center;margin-top:26px}
+      @media(max-width:800px){.battlayout{grid-template-columns:1fr;justify-items:center}}
+      .battunit{position:relative;width:300px;height:460px;border-radius:36px;overflow:hidden;
+        background:linear-gradient(180deg,#131c28,#0b1119);border:1px solid rgba(45,212,191,.35);
+        box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+      .battunit:before{content:"";position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+        width:110px;height:28px;border-radius:14px;background:#131c28;border:1px solid rgba(45,212,191,.35)}
+      .battfill{position:absolute;left:0;right:0;bottom:0;
+        background:linear-gradient(180deg,rgba(45,212,191,.85),rgba(16,140,120,.55));
+        transition:height .8s ease}
+      .battunit-in{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;gap:6px;text-align:center}
+      .battpct{font-size:96px;font-weight:800;letter-spacing:-.04em;line-height:1;
+        text-shadow:0 4px 30px rgba(0,0,0,.6)}
+      .battvolts{font-size:22px;font-weight:700;color:#c8f7ee}
+      .battstat{font-size:14px;color:#e6fff9;background:rgba(8,13,20,.55);
+        border:1px solid rgba(45,212,191,.4);border-radius:999px;padding:7px 16px;margin-top:10px}
+      .battinfo .big{font-size:84px}
+      .floorbar{position:relative;height:12px;border-radius:99px;background:rgba(255,255,255,.12);margin:18px 0 10px}
+      .floorbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;
+        background:linear-gradient(90deg,#2dd4bf,#7df0d8)}
+      .floorbar em{position:absolute;top:-5px;width:3px;height:22px;background:#fbbf24;border-radius:2px}
+      .battrows{margin-top:22px}
+      .guardchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+      .guardchips span{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+        border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:650;color:#dbe7f2}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
