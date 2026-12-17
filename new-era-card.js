@@ -1,4 +1,4 @@
-// New Era Card v39 — premium custom Lovelace UI, video-style.
+// New Era Card v40 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -195,17 +195,17 @@ class NewEraCard extends HTMLElement {
         </div>
       </div>`;
     } else if (view === "cars") {
-      const carunit=(name,level,range)=>`
+      const carunit=(name,level,range,img)=>`
         <div class="carunit">
           <div class="carfill" style="height:${Math.max(3,Math.min(100,num(level)))}%"></div>
-          <div class="battunit-in"><div class="carname">${name}</div>
+          <div class="battunit-in"><div class="carname">${name}</div><img class="carimg" src="${img}" alt="${name}">
           <div class="battpct">${n(level)}%</div>
           <div class="battvolts">${n(range)} miles</div></div>
         </div>`;
       body = head("Cars", "Both charged, both ready when needed.") + `
       <div class="carslayout">
-        ${carunit("Hyundai Ioniq 5",c.ioniq_level,c.ioniq_range)}
-        ${carunit("Kia Niro EV",c.niro_level,c.niro_range)}
+        ${carunit("Hyundai Ioniq 5",c.ioniq_level,c.ioniq_range,"https://stewykes-source.github.io/ha-new-era-card/ioniq5.png")}
+        ${carunit("Kia Niro EV",c.niro_level,c.niro_range,"https://stewykes-source.github.io/ha-new-era-card/niro.png")}
       </div>
       <div class="battrows carrows">
         <div class="kv"><span>Zappi charger</span><b>${s(c.zappi_status)} · ${n(c.zappi_power)}W</b></div>
@@ -732,6 +732,10 @@ class NewEraCard extends HTMLElement {
         background:linear-gradient(180deg,rgba(56,189,248,.75),rgba(14,116,180,.45));transition:height .8s ease}
       .carname{font-size:21px;font-weight:750;text-shadow:0 2px 16px rgba(0,0,0,.6)}
       .carrows{margin-top:26px}
+    
+      .carimg{width:88%;max-height:190px;object-fit:contain;margin:14px 0 4px;
+        filter:drop-shadow(0 24px 28px rgba(0,0,0,.55))}
+      .carunit .battpct{font-size:72px}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
