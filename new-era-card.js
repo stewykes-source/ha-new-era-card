@@ -1,4 +1,4 @@
-// New Era Card v14 — premium custom Lovelace UI, video-style.
+// New Era Card v15 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -400,6 +400,16 @@ class NewEraCard extends HTMLElement {
         .inner:has(.flowpanel){padding-left:204px}
         .inner:has(.flowpanel)>.hero{grid-column:1}
         .inner:has(.flowpanel)>nav{left:0;width:176px}
+      }
+    
+      @media(min-width:1020px){
+        .inner:has(.flowpanel){padding-left:0;grid-template-columns:176px 1.05fr .92fr}
+        .inner:has(.flowpanel)>header{grid-column:2/-1}
+        .inner:has(.flowpanel)>nav{position:static;grid-column:1;grid-row:2/span 3;width:auto;align-self:start;flex-direction:column;border-radius:22px;padding:8px}
+        .inner:has(.flowpanel)>.hero{grid-column:2;grid-row:2/span 2}
+        .inner:has(.flowpanel)>.flowpanel{grid-column:3;grid-row:2}
+        .inner:has(.flowpanel)>.grid{grid-column:3;grid-row:3}
+        .inner:has(.flowpanel)>.strip{grid-column:2/-1}
       }
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap"><div class="inner">${body}</div></div>`;
