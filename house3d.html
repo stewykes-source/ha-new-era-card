@@ -183,9 +183,9 @@ const blockTex = (rx,ry)=>canvasTex(512,256,(g,w,h)=>{ // buff/stone large block
 const std = (opts)=>new THREE.MeshStandardMaterial(opts);
 const plain = (c,r=.85,m=0)=>std({color:c,roughness:r,metalness:m});
 const brickMat   = std({map:brickTex(3.2,2.1), roughness:.94});
-const brickMatS  = std({map:brickTex(1.4,2.1), roughness:.94});
+const brickMatS  = std({map:brickTex(1.4,2.1), roughness:.94, side:THREE.DoubleSide}); // gable triangles
 const brickWall  = std({map:brickTex(3.4,.55), roughness:.94});
-const roofMat    = std({map:roofTex(4.6,2.4), roughness:.96});
+const roofMat    = std({map:roofTex(4.6,2.4), roughness:.96, side:THREE.DoubleSide});
 const concreteMat= std({map:concreteTex(3,2.4), roughness:.97});
 const patioMat   = std({map:slabTex(2.4,1.4), roughness:.95});
 const pavementMat= std({map:slabTex(14,.8), roughness:.95});
@@ -193,7 +193,7 @@ const roadMat    = std({map:asphaltTex(12,1.6), roughness:.98});
 const grassMat   = std({map:grassTex(7,7), roughness:1});
 const gravelMat  = std({map:gravelTex(3,3), roughness:1});
 const fenceMat   = std({map:fenceTex(6,1), roughness:.95});
-const solarMat   = std({map:solarTex(), roughness:.22, metalness:.45});
+const solarMat   = std({map:solarTex(), roughness:.22, metalness:.45, side:THREE.DoubleSide});
 const frameMat   = plain(0xf7f8f8,.5);               // NEW white uPVC window frames (all elevations)
 const glassMat   = std({color:0x9fc6dd, roughness:.08, metalness:.55,
                         emissive:0x39586e, emissiveIntensity:.28});
@@ -277,10 +277,16 @@ roofShape.moveTo(-(HD/2+.45),0); roofShape.lineTo(HD/2+.45,0);
 roofShape.lineTo(0,RIDGE-EAVE); roofShape.closePath();
 const prism = new THREE.Mesh(
   new THREE.ExtrudeGeometry(roofShape,{depth:HW+.7,bevelEnabled:false}), plain(0x4a382c,.96));
-prism.rotation.y = Math.PI/2; prism.position.set((HW+.7)/2, EAVE, 0);
+/* Extrude runs local +z from 0..depth; Ry(-90deg) maps that to world -x,
+   so +depth/2 centres the prism on the house (Ry(+90deg) parked it beside it). */
+prism.rotation.y = -Math.PI/2; prism.position.set((HW+.7)/2, EAVE, 0);
 prism.castShadow = prism.receiveShadow = true; house.add(prism);
+/* Slope planes: local +y must run up-slope and local +z (normal) must point
+   out of the slope. Front: Rx(-tilt). Rear needs Ry(180deg) as well as
+   Rx(+tilt) — Rx(+tilt) alone points the rear normal down/front, so the
+   rear slope was backface-culled (invisible from the garden). */
 plane(house, HW+.75, slopeLen, roofMat, 0,(EAVE+RIDGE)/2, (HD/2+.45)/2, -slopeTilt);
-plane(house, HW+.75, slopeLen, roofMat, 0,(EAVE+RIDGE)/2,-(HD/2+.45)/2,  slopeTilt);
+plane(house, HW+.75, slopeLen, roofMat, 0,(EAVE+RIDGE)/2,-(HD/2+.45)/2,  slopeTilt, Math.PI);
 [-1,1].forEach(s=>{                                    // brick gable triangles
   const tri = new THREE.Mesh(new THREE.ShapeGeometry(roofShape), brickMatS);
   tri.rotation.y = s*Math.PI/2;
@@ -331,8 +337,13 @@ function solarArray(cols, front){
     const y = EAVE + along*upY + .12*upZ;
     const z = s*(run - along*upZ + .12*upY);
     g.position.set(x,y,z);
-    g.rotation.x = s>0 ? -slopeTilt : slopeTilt;
-    if(s<0) g.rotation.y = Math.PI, g.rotation.x = -slopeTilt;
+    /* Panel local axes: x = width (1.62), y = long edge (1.74, portrait
+       up-slope), z = cell-face normal. Match the roof-slope basis exactly:
+       front Rx(-tilt) -> normal (0, upZ, +upY), +y up-slope toward ridge.
+       Rear Rx(+tilt)+Ry(180deg) -> normal (0, upZ, -upY), +y up-slope.
+       (Old rear Rx(-tilt)+Ry(180deg) faced the cells down into the roof.) */
+    if(s>0) g.rotation.set(-slopeTilt, 0, 0);
+    else    g.rotation.set( slopeTilt, Math.PI, 0);
     house.add(g);
   }
 }
@@ -593,9 +604,10 @@ const nbR = new THREE.Group(); nbR.position.set(11.8,0,.4); world.add(nbR);
 box(nbR, 8.4, 5.4, 7, brickMat, 0, 2.84, 0);
 const rPrism = new THREE.Mesh(new THREE.ExtrudeGeometry(roofShape,{depth:9.1,bevelEnabled:false}),
   plain(0x4a382c,.96));
-rPrism.rotation.y = Math.PI/2; rPrism.position.set(4.55, EAVE, 0);
+rPrism.rotation.y = -Math.PI/2; rPrism.position.set(4.55, EAVE, 0);
 rPrism.castShadow = rPrism.receiveShadow = true; nbR.add(rPrism);
 plane(nbR, 9.15, slopeLen, roofMat, 0,(EAVE+RIDGE)/2,(HD/2+.45)/2, -slopeTilt);
+plane(nbR, 9.15, slopeLen, roofMat, 0,(EAVE+RIDGE)/2,-(HD/2+.45)/2, slopeTilt, Math.PI);
 const rw1 = windowUnit(1.6,1.3,2); rw1.position.set(-2.2,4.25,FZ); nbR.add(rw1);
 const rw2 = windowUnit(1.6,1.3,2); rw2.position.set( 2.2,4.25,FZ); nbR.add(rw2);
 const rw3 = windowUnit(1.8,1.45,3); rw3.position.set(2.2,1.95,FZ); nbR.add(rw3);
