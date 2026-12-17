@@ -1,4 +1,4 @@
-// New Era Card v36 — premium custom Lovelace UI, video-style.
+// New Era Card v37 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -666,7 +666,7 @@ class NewEraCard extends HTMLElement {
       .guardchips span{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
         border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:650;color:#dbe7f2}
     
-      .panelunit{position:relative;width:420px;height:460px;border-radius:36px;overflow:hidden;
+      .panelunit{position:relative;width:100%;max-width:340px;height:460px;border-radius:36px;overflow:hidden;
         background:linear-gradient(160deg,#16263e,#0a1424);border:1px solid rgba(251,191,36,.4);
         box-shadow:0 30px 80px rgba(0,0,0,.55)}
       .panelgrid{position:absolute;inset:18px;display:grid;grid-template-columns:repeat(4,1fr);
