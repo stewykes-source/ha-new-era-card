@@ -1,4 +1,4 @@
-// New Era Card v24 — premium custom Lovelace UI, video-style.
+// New Era Card v25 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -501,6 +501,9 @@ class NewEraCard extends HTMLElement {
         border-radius:50%;backdrop-filter:blur(10px);padding:6px}
       .herohouse .big{font-size:64px}
       @media(min-width:1020px){.herohouse{min-height:420px}.housepanel img{height:170px}}
+    
+      .herohouse>.heroimg{position:absolute!important;inset:0;z-index:0}
+      .herohouse>.heroring,.herohouse>.heroinfo{position:relative;z-index:3}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
