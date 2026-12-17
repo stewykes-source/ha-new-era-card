@@ -1,4 +1,4 @@
-// New Era Card v26 — premium custom Lovelace UI, video-style.
+// New Era Card v27 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -103,7 +103,19 @@ class NewEraCard extends HTMLElement {
 
     if (view === "battery") {
       body = head("Battery", "Voltage is the truth; percentage is the estimate.") + `
-      <section class="hero split herohouse"><img class="heroimg" src="https://stewykes-source.github.io/ha-new-era-card/house.jpg" alt=""><div class="heroring">${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
+      <section class="hero split herohouse">
+        <svg class="solixflow" viewBox="0 0 1000 560" preserveAspectRatio="none">
+          <path class="sf ${solarW>20?"on":""}" d="M640,90 C560,170 470,210 390,300"/>
+          <path class="sf ${battW<-20?"on rev":battW>20?"on":""}" d="M300,360 C380,340 450,330 540,360"/>
+          <path class="sf ${gridW>20?"on rev":gridW<-20?"on":""}" d="M540,380 C680,400 800,420 920,450"/>
+          <path class="sf ${num(c.zappi_power)>200?"on":""}" d="M560,400 C660,450 760,480 860,500"/>
+          <circle class="sfdot" cx="640" cy="90" r="7"/><circle class="sfdot" cx="300" cy="360" r="7"/>
+          <circle class="sfdot" cx="920" cy="450" r="7"/><circle class="sfdot" cx="860" cy="500" r="7"/>
+        </svg>
+        <span class="callout co-solar">Solar <b>${n(c.solar)}W</b></span>
+        <span class="callout co-batt2">Battery <b>${n(c.soc)}%</b></span>
+        <span class="callout co-grid">${gridLabel} <b>${Math.abs(Math.round(gridW))}W</b></span>
+        <img class="heroimg" src="https://stewykes-source.github.io/ha-new-era-card/house.jpg" alt=""><div class="heroring">${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
         <div class="heroinfo"><div class="label">${s(c.battery_status)}</div>
         <div class="big">${n(c.battery_power)}<span>W</span></div>
         <div class="note">Negative means powering the house. Floor tonight 50% ·
@@ -195,7 +207,19 @@ class NewEraCard extends HTMLElement {
       const battLabel = battW < -20 ? "Battery → house" : battW > 20 ? "Charging battery" : "Battery idle";
       const gridLabel = gridW < -20 ? "Exporting to grid" : gridW > 20 ? "Importing from grid" : "Grid idle";
       body = head(c.title, weatherSub) + `
-      <section class="hero split herohouse"><img class="heroimg" src="https://stewykes-source.github.io/ha-new-era-card/house.jpg" alt=""><div class="heroring">${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
+      <section class="hero split herohouse">
+        <svg class="solixflow" viewBox="0 0 1000 560" preserveAspectRatio="none">
+          <path class="sf ${solarW>20?"on":""}" d="M640,90 C560,170 470,210 390,300"/>
+          <path class="sf ${battW<-20?"on rev":battW>20?"on":""}" d="M300,360 C380,340 450,330 540,360"/>
+          <path class="sf ${gridW>20?"on rev":gridW<-20?"on":""}" d="M540,380 C680,400 800,420 920,450"/>
+          <path class="sf ${num(c.zappi_power)>200?"on":""}" d="M560,400 C660,450 760,480 860,500"/>
+          <circle class="sfdot" cx="640" cy="90" r="7"/><circle class="sfdot" cx="300" cy="360" r="7"/>
+          <circle class="sfdot" cx="920" cy="450" r="7"/><circle class="sfdot" cx="860" cy="500" r="7"/>
+        </svg>
+        <span class="callout co-solar">Solar <b>${n(c.solar)}W</b></span>
+        <span class="callout co-batt2">Battery <b>${n(c.soc)}%</b></span>
+        <span class="callout co-grid">${gridLabel} <b>${Math.abs(Math.round(gridW))}W</b></span>
+        <img class="heroimg" src="https://stewykes-source.github.io/ha-new-era-card/house.jpg" alt=""><div class="heroring">${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
         <div class="heroinfo"><div class="label">Battery · ${s(c.battery_status)}</div>
         <div class="big">${n(c.battery_power)}<span>W</span></div>
         <div class="note statusline">${num(c.battery_power)<0?"Battery is covering the house":num(c.battery_power)>0?"Battery is charging":"House is running on solar/grid"} · export ${s(c.worthwhile)==="on"?"worthwhile now":"not worthwhile yet"} · cars ready at ${n(c.ioniq_level)}% / ${n(c.niro_level)}%</div><div class="note">Overnight floor 50% · discharge tonight ${onoff(c.discharge_tonight)}${(()=>{const w=num(c.battery_power); if(Math.abs(w)<20) return ""; const kwh=(w<0?soc:100-soc)/100*3.2256; const h=kwh*1000/Math.abs(w); if(h>8) return w<0?" · sipping power":" · trickle charging"; return " · ~"+(h<1?Math.round(h*60)+" min":h.toFixed(1)+" hrs")+(w<0?" of battery left":" to full");})()}</div><div class="spark" data-spark></div>
@@ -513,6 +537,16 @@ class NewEraCard extends HTMLElement {
       .wrap[data-view="overview"] .card,.wrap[data-view="overview"] .flowpanel,
       .wrap[data-view="overview"] .strip{background:rgba(8,13,20,.62);backdrop-filter:blur(18px) saturate(1.3)}
       .wrap[data-view="overview"] nav{background:rgba(8,13,20,.55);backdrop-filter:blur(18px);border-radius:20px;padding:10px}
+    
+      .solixflow{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+      .sf{fill:none;stroke:rgba(255,255,255,.16);stroke-width:3;stroke-linecap:round}
+      .sf.on{stroke:#2dd4bf;stroke-dasharray:2 14;animation:sfdash 1s linear infinite;
+        filter:drop-shadow(0 0 6px rgba(45,212,191,.8))}
+      .sf.on.rev{animation-direction:reverse}
+      @keyframes sfdash{to{stroke-dashoffset:-16}}
+      .sfdot{fill:#2dd4bf;filter:drop-shadow(0 0 8px rgba(45,212,191,.9))}
+      .co-batt2{bottom:16px;left:16px;z-index:4}
+      .herohouse .callout{z-index:4}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
