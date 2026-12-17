@@ -1,4 +1,4 @@
-// New Era Card v41 — premium custom Lovelace UI, video-style.
+// New Era Card v42 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -226,35 +226,47 @@ class NewEraCard extends HTMLElement {
         <div class="kv"><span>Grid now</span><b>${gridLabel} ${Math.abs(Math.round(gridW))}W</b></div>
       </div>`;
     } else if (view === "voice") {
-      body = head("Voice", "Talk to the house through Barry.") + `
-      <section class="hero voicehero"><div class="orb"></div>
-        <div class="label">Local AI assistant</div><div class="big2">Barry</div>
-        <div class="note centre">Qwen2.5 0.5B running on the phone itself — private, local, no cloud.
-        Test pending: deselect Device control, then ask a plain question.</div></section>
-      <div class="grid">
-        ${tile(I.mic,"Try asking","Battery?","“How full is the battery?”")}
-        ${tile(I.mic,"Try asking","Export?","“What's the export price?”")}
-        ${tile(I.mic,"Try asking","Cars?","“How charged are the cars?”")}
-        ${tile(I.mic,"Try asking","House?","“How much is the house using?”")}
-      </div>
-      <section class="panel"><div class="note">Tap the Assist icon in Home Assistant to talk.
-      No lights or media players are in HA yet, so voice is questions and energy for now.</div></section>`;
+      body = head("Barry", "Talk to the house.") + `
+      <div class="battlayout">
+        <div class="barryunit"><div class="orb bigorb"></div>
+          <div class="carname">Barry</div>
+          <div class="battstat">Local AI · Qwen2.5 0.5B · on the phone</div>
+        </div>
+        <div class="battinfo">
+          <div class="label">Try asking</div>
+          <div class="askrows">
+            <div class="kv"><span>"How full is the battery?"</span><b>${n(c.soc)}% · ${n(c.voltage,1)}V</b></div>
+            <div class="kv"><span>"What's the export price?"</span><b>${p(c.export_rate)}p</b></div>
+            <div class="kv"><span>"How charged are the cars?"</span><b>Ioniq ${n(c.ioniq_level)}% · Niro ${n(c.niro_level)}%</b></div>
+            <div class="kv"><span>"How much is the house using?"</span><b>${n(c.home_load)}W</b></div>
+            <div class="kv"><span>"What's the solar doing?"</span><b>${n(c.solar)}W</b></div>
+          </div>
+          <div class="guardchips"><span>Private — no cloud</span><span>Tap Assist in HA to talk</span>
+          <span>Test pending: deselect Device control</span></div>
+        </div>
+      </div>`;
     } else if (view === "system") {
       const autos = ["Discharge floor schedule","Morning report","Night recharge",
         "Night stop recharge","Start discharge","Stop discharge"];
       body = head("System", "The brain behind the house.") + `
-      <div class="grid">
-        ${tile(I.cog,"Home Assistant","2026.12.2","Core · Homedroid phone")}
-        ${tile(I.bolt,"Battery",n(c.soc)+"%",n(c.voltage,1)+"V · "+s(c.battery_status),bar(soc))}
-        ${tile(I.home,"Entities","566","6 automations · all on")}
-        ${tile(I.plug,"Backups","Daily","Keep 3 · cloud + local")}
-      </div>
-      <section class="panel"><div class="label">Battery automations</div>
-        <div class="autogrid">${autos.map(a=>`<span class="auto"><i></i>${a}</span>`).join("")}</div></section>
-      <section class="panel"><div class="label">Dashboards</div><div class="links">
-        <a href="/my-parents-home">My Parents' Home</a><a href="/dashboard-battery">Home Energy</a>
-        <a href="/energy-test">Energy Test</a></div>
-        <div class="note" style="margin-top:10px">4 repairs · 2 updates pending · inverter firmware held until approved.</div></section>`;
+      <div class="battlayout">
+        <div class="sysunit">
+          <div class="label">Home Assistant</div>
+          <div class="battpct syspct">2026.12.2</div>
+          <div class="battstat">Core · Homedroid phone</div>
+          <div class="carchips"><span>566 entities</span><span>6 automations · all on</span>
+          <span>Backups daily · keep 3</span></div>
+        </div>
+        <div class="battinfo">
+          <div class="label">Battery automations</div>
+          <div class="askrows">${autos.map(a=>`<div class="kv"><span>${a}</span><b class="ontext">On</b></div>`).join("")}</div>
+          <div class="guardchips"><span>4 repairs</span><span>2 updates pending</span>
+          <span>Inverter firmware held until approved</span></div>
+          <div class="links syslinks">
+            <a href="/my-parents-home">My Parents' Home</a><a href="/dashboard-battery">Home Energy</a>
+            <a href="/energy-test">Energy Test</a></div>
+        </div>
+      </div>`;
     } else {
       const flow = (ic, label, val, cls) => `<div class="node ${cls}">${ic}
         <div class="nodeval">${val}</div><div class="nodelabel">${label}</div></div>`;
@@ -754,6 +766,17 @@ class NewEraCard extends HTMLElement {
       .carchips span{background:rgba(8,13,20,.6);border:1px solid rgba(255,255,255,.22);
         border-radius:999px;padding:6px 13px;font-size:13px;font-weight:650}
       .carunit{height:500px}
+    
+      .barryunit,.sysunit{width:340px;height:460px;border-radius:36px;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;box-sizing:border-box;
+        background:linear-gradient(180deg,#1a1735,#0c0a20);border:1px solid rgba(129,140,248,.45);
+        box-shadow:0 30px 80px rgba(0,0,0,.55)}
+      .sysunit{background:linear-gradient(180deg,#12202e,#0a141e);border-color:rgba(45,212,191,.4)}
+      .bigorb{width:150px;height:150px}
+      .syspct{font-size:56px}
+      .askrows{margin-top:8px}
+      .ontext{color:#6ee7b7}
+      .syslinks{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
