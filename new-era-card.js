@@ -1,4 +1,4 @@
-// New Era Card v4 — premium custom Lovelace UI, video-style.
+// New Era Card v5 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -135,7 +135,7 @@ class NewEraCard extends HTMLElement {
         ${tile(I.bolt,"Next import",p(c.next_rate)+"p","Half-hourly slots",bar(Math.min(100,nxt*2.2)))}
         ${tile(I.pound,"Earned today","£"+n(c.earnings_today,2),"Exported "+n(c.export_today,2)+"kWh")}
         ${tile(I.home,"Cost today","£"+n(c.cost_today,2),"Imported "+n(c.import_today,2)+"kWh")}
-        ${tile(I.car,"Intelligent",s(c.intelligent),"Zappi "+s(c.zappi_status))}
+        ${tile(I.car,"Intelligent",s(c.intelligent).replaceAll("_"," ").toLowerCase().replace(/^./,ch=>ch.toUpperCase()),"Zappi "+s(c.zappi_status))}
         ${tile(I.sun,"Solar today",n(c.solar_today,2)+"kWh","Now "+n(c.solar)+"W")}
       </div>`;
     } else if (c.view === "cars") {
@@ -148,7 +148,7 @@ class NewEraCard extends HTMLElement {
         car("Kia Niro EV", c.niro_level, c.niro_range) + `
       <div class="grid">
         ${tile(I.plug,"Zappi charger",s(c.zappi_status),"Charging "+n(c.zappi_power)+"W")}
-        ${tile(I.bolt,"Intelligent Octopus",s(c.intelligent),"Smart charging state")}
+        ${tile(I.bolt,"Intelligent Octopus",s(c.intelligent).replaceAll("_"," ").toLowerCase().replace(/^./,ch=>ch.toUpperCase()),"Smart charging state")}
       </div>`;
     } else if (c.view === "voice") {
       body = head("Voice", "Talk to the house through Barry.") + `
@@ -261,7 +261,7 @@ class NewEraCard extends HTMLElement {
         margin-bottom:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
       .ic svg{width:21px;height:21px}
       .ic.amber{color:#ffbe55}.ic.blue{color:#62c7ff}.ic.green{color:#4ade80}.ic.violet{color:#c4a7ff}
-      .val{font-size:27px;font-weight:780;letter-spacing:-.5px;margin:3px 0}
+      .val{overflow-wrap:anywhere;font-size:27px;font-weight:780;letter-spacing:-.5px;margin:3px 0}
       .panel{margin-top:12px;padding:18px}
       .flowpanel{padding:18px}
       .flow{display:flex;align-items:center;gap:4px;margin-top:14px}
