@@ -1,4 +1,4 @@
-// New Era Card v31 — premium custom Lovelace UI, video-style.
+// New Era Card v32 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -209,13 +209,14 @@ class NewEraCard extends HTMLElement {
       const gridLabelFull = gridW < -20 ? "Exporting to grid" : gridW > 20 ? "Importing from grid" : "Grid idle";
       body = head(c.title, weatherSub) + `
       <section class="stage">
-        <svg class="solixflow" viewBox="0 0 1000 560" preserveAspectRatio="none">
-          <path class="sf ${solarW>20?"on":""}" d="M700,70 C620,180 540,240 470,320"/>
-          <path class="sf ${battW<-20?"on rev":battW>20?"on":""}" d="M240,400 C340,370 420,350 500,350"/>
-          <path class="sf ${gridW>20?"on rev":gridW<-20?"on":""}" d="M520,370 C660,400 800,430 930,470"/>
-          <path class="sf ${num(c.zappi_power)>200?"on":""}" d="M540,400 C650,460 760,500 870,520"/>
-          <circle class="sfdot" cx="700" cy="70" r="7"/><circle class="sfdot" cx="240" cy="400" r="7"/>
-          <circle class="sfdot" cx="930" cy="470" r="7"/><circle class="sfdot" cx="870" cy="520" r="7"/>
+        <svg class="solixflow" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+          <path class="sf ${solarW>20?"on":""}" d="M690,310 C700,430 700,500 700,560"/>
+          <path class="sf ${battW<-20?"on rev":battW>20?"on":""}" d="M390,590 C480,580 600,570 700,560"/>
+          <path class="sf ${gridW>20?"on rev":gridW<-20?"on":""}" d="M700,590 C950,680 1250,800 1540,930"/>
+          <path class="sf ${num(c.zappi_power)>200?"on":""}" d="M720,560 C820,540 840,525 885,500"/>
+          <circle class="sfdot" cx="690" cy="310" r="10"/><circle class="sfdot" cx="390" cy="590" r="10"/>
+          <circle class="sfdot" cx="700" cy="560" r="10"/><circle class="sfdot" cx="885" cy="500" r="10"/>
+          <circle class="sfdot" cx="1540" cy="930" r="10"/>
         </svg>
         <a class="pin pin-solar" href="/new-era-test/battery${kioskQ}" data-view="battery">${I.sun}<span>Solar<b>${n(c.solar)}W</b></span></a>
         <a class="pin pin-house" href="/new-era-test/overview${kioskQ}" data-view="overview">${I.home}<span>House<b>${n(c.home_load)}W</b></span></a>
@@ -592,6 +593,19 @@ class NewEraCard extends HTMLElement {
       .pin-voice{top:22%;left:3%}
       .pin{font-size:14px}
       .pin b{font-size:18px}
+    
+      .stage{aspect-ratio:1.6;height:auto;max-height:calc(100dvh - 185px);
+        width:min(100%,calc((100dvh - 185px)*1.6));margin:0 auto;border-radius:24px;overflow:hidden;
+        background:url("https://stewykes-source.github.io/ha-new-era-card/house-wide.jpg") center/cover no-repeat}
+      .wrap[data-view="overview"]{background:linear-gradient(160deg,#060b12,#0a1622 60%,#060b12)!important}
+      .pin-solar{top:16%;right:auto;left:52%}
+      .pin-house{top:60%;left:40%}
+      .pin-batt{top:66%;left:8%}
+      .pin-car{top:42%;right:auto;left:63%}
+      .pin-grid{bottom:6%;right:4%}
+      .pin-money{top:4%;left:3%}
+      .pin-voice{top:22%;left:3%}
+      .stage-ring{bottom:5%}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
