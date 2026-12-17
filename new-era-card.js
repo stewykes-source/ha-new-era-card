@@ -1,4 +1,4 @@
-// New Era Card v20 — premium custom Lovelace UI, video-style.
+// New Era Card v21 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -463,13 +463,6 @@ class NewEraCard extends HTMLElement {
       @keyframes twinkle{from{opacity:.28}to{opacity:.6}}
       h1{background:linear-gradient(92deg,#fff 20%,#a7f3d0 55%,#7dd3fc);-webkit-background-clip:text;
         background-clip:text;color:transparent}
-      @media(min-width:1020px){
-        nav{position:relative;padding-bottom:64px}
-        nav:after{content:"Barry · local AI\A Rainworth";white-space:pre;position:absolute;left:14px;bottom:14px;
-          font-size:11px;line-height:1.5;color:#8fa8c8;letter-spacing:.4px}
-        .inner{min-height:calc(100dvh - 52px)}
-        .hero{padding:30px}
-      }
       .card,.flowpanel,.hero,.strip{backdrop-filter:blur(22px) saturate(1.35)}
       .tilevalue,.herovalue,.ringbig{text-shadow:0 0 26px rgba(98,199,255,.28)}
             </style>`;
