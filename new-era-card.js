@@ -1,4 +1,4 @@
-// New Era Card v40 — premium custom Lovelace UI, video-style.
+// New Era Card v41 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -33,6 +33,14 @@ class NewEraCard extends HTMLElement {
       ioniq_range: "sensor.driveway_ioniq_5_ev_range",
       niro_level: "sensor.driveway_niro_ev_battery_level",
       niro_range: "sensor.driveway_niro_ev_range",
+      ioniq_lock:"lock.driveway_ioniq_5_door_lock", ioniq_plug:"binary_sensor.driveway_ioniq_5_ev_battery_plug",
+      ioniq_charge:"binary_sensor.driveway_ioniq_5_ev_battery_charge", ioniq_12v:"sensor.driveway_ioniq_5_car_battery_level",
+      ioniq_odo:"sensor.driveway_ioniq_5_odometer", ioniq_loc:"device_tracker.driveway_ioniq_5_location",
+      ioniq_limit:"sensor.driveway_ioniq_5_ac_charging_limit",
+      niro_lock:"lock.driveway_niro_door_lock", niro_plug:"binary_sensor.driveway_niro_ev_battery_plug",
+      niro_charge:"binary_sensor.driveway_niro_ev_battery_charge", niro_12v:"sensor.driveway_niro_car_battery_level",
+      niro_odo:"sensor.driveway_niro_odometer", niro_loc:"device_tracker.driveway_niro_location",
+      niro_limit:"sensor.driveway_niro_ac_charging_limit",
       zappi_status: "sensor.driveway_wykes_residence_myenergi_wykes_residence_status",
       zappi_power: "sensor.wykes_residence_myenergi_wykes_residence_power_charging",
       intelligent: "sensor.octopus_energy_00000000_0002_4000_8020_00000004a354_intelligent_state",
@@ -195,17 +203,22 @@ class NewEraCard extends HTMLElement {
         </div>
       </div>`;
     } else if (view === "cars") {
-      const carunit=(name,level,range,img)=>`
+      const carunit=(name,level,range,img,d)=>`
         <div class="carunit">
           <div class="carfill" style="height:${Math.max(3,Math.min(100,num(level)))}%"></div>
           <div class="battunit-in"><div class="carname">${name}</div><img class="carimg" src="${img}" alt="${name}">
           <div class="battpct">${n(level)}%</div>
-          <div class="battvolts">${n(range)} miles</div></div>
+          <div class="battvolts">${n(range)} miles</div>
+          <div class="carchips"><span>${s(d.lock)==="locked"?"Locked":"Unlocked"}</span>
+          <span>${s(d.loc)==="home"?"At home":s(d.loc)}</span>
+          <span>${s(d.charge)==="on"?"Charging":s(d.plug)==="on"?"Plugged in":s(d.plug)==="unknown"?"Plug unknown":"Unplugged"}</span>
+          <span>12V ${n(d.v12)}%</span><span>Limit ${n(d.limit)}%</span>
+          <span>${Math.round(num(d.odo)*0.621371).toLocaleString("en-GB")} miles total</span></div></div>
         </div>`;
       body = head("Cars", "Both charged, both ready when needed.") + `
       <div class="carslayout">
-        ${carunit("Hyundai Ioniq 5",c.ioniq_level,c.ioniq_range,"https://stewykes-source.github.io/ha-new-era-card/ioniq5.png")}
-        ${carunit("Kia Niro EV",c.niro_level,c.niro_range,"https://stewykes-source.github.io/ha-new-era-card/niro.png")}
+        ${carunit("Hyundai Ioniq 5",c.ioniq_level,c.ioniq_range,"https://stewykes-source.github.io/ha-new-era-card/ioniq5.png",{lock:c.ioniq_lock,plug:c.ioniq_plug,charge:c.ioniq_charge,v12:c.ioniq_12v,odo:c.ioniq_odo,loc:c.ioniq_loc,limit:c.ioniq_limit})}
+        ${carunit("Kia Niro EV",c.niro_level,c.niro_range,"https://stewykes-source.github.io/ha-new-era-card/niro.png",{lock:c.niro_lock,plug:c.niro_plug,charge:c.niro_charge,v12:c.niro_12v,odo:c.niro_odo,loc:c.niro_loc,limit:c.niro_limit})}
       </div>
       <div class="battrows carrows">
         <div class="kv"><span>Zappi charger</span><b>${s(c.zappi_status)} · ${n(c.zappi_power)}W</b></div>
@@ -736,6 +749,11 @@ class NewEraCard extends HTMLElement {
       .carimg{width:88%;max-height:190px;object-fit:contain;margin:14px 0 4px;
         filter:drop-shadow(0 24px 28px rgba(0,0,0,.55))}
       .carunit .battpct{font-size:72px}
+    
+      .carchips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:16px;padding:0 18px}
+      .carchips span{background:rgba(8,13,20,.6);border:1px solid rgba(255,255,255,.22);
+        border-radius:999px;padding:6px 13px;font-size:13px;font-weight:650}
+      .carunit{height:500px}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
