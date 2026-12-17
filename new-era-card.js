@@ -1,4 +1,4 @@
-// New Era Card v28 — premium custom Lovelace UI, video-style.
+// New Era Card v29 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -99,6 +99,8 @@ class NewEraCard extends HTMLElement {
       <div class="chips"><span class="chip clock">${now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</span><span class="chip">${s(c.weather)} ${temp ?? "—"}°C</span><span class="chip">${s(c.sun)==="above_horizon"?"Daylight":"Night"}</span>
       <span class="chip live"><i></i>Barry</span></div></header>${nav}`;
     const weatherSub = `${greet} — here's the house at a glance.`;
+    const solarW=num(c.solar), battW=num(c.battery_power), gridW=num(c.grid_net);
+    const gridLabel=gridW<-20?"Exporting":gridW>20?"Importing":"Grid idle";
     let body = "";
 
     if (view === "battery") {
@@ -199,47 +201,37 @@ class NewEraCard extends HTMLElement {
     } else {
       const flow = (ic, label, val, cls) => `<div class="node ${cls}">${ic}
         <div class="nodeval">${val}</div><div class="nodelabel">${label}</div></div>`;
-      const solarW = num(c.solar), battW = num(c.battery_power), gridW = num(c.grid_net);
       const wire = (dir) => `<div class="wire ${dir}"></div>`;
       const solarWire = solarW > 20 ? "fwd" : "idle";
       const battWire = battW < -20 ? "rev" : battW > 20 ? "fwd" : "idle";
       const gridWire = gridW < -20 ? "fwd" : gridW > 20 ? "rev" : "idle";
       const battLabel = battW < -20 ? "Battery → house" : battW > 20 ? "Charging battery" : "Battery idle";
-      const gridLabel = gridW < -20 ? "Exporting to grid" : gridW > 20 ? "Importing from grid" : "Grid idle";
+      const gridLabelFull = gridW < -20 ? "Exporting to grid" : gridW > 20 ? "Importing from grid" : "Grid idle";
       body = head(c.title, weatherSub) + `
-      <section class="hero split herohouse">
+      <section class="stage">
         <svg class="solixflow" viewBox="0 0 1000 560" preserveAspectRatio="none">
-          <path class="sf ${solarW>20?"on":""}" d="M640,90 C560,170 470,210 390,300"/>
-          <path class="sf ${battW<-20?"on rev":battW>20?"on":""}" d="M300,360 C380,340 450,330 540,360"/>
-          <path class="sf ${gridW>20?"on rev":gridW<-20?"on":""}" d="M540,380 C680,400 800,420 920,450"/>
-          <path class="sf ${num(c.zappi_power)>200?"on":""}" d="M560,400 C660,450 760,480 860,500"/>
-          <circle class="sfdot" cx="640" cy="90" r="7"/><circle class="sfdot" cx="300" cy="360" r="7"/>
-          <circle class="sfdot" cx="920" cy="450" r="7"/><circle class="sfdot" cx="860" cy="500" r="7"/>
+          <path class="sf ${solarW>20?"on":""}" d="M700,70 C620,180 540,240 470,320"/>
+          <path class="sf ${battW<-20?"on rev":battW>20?"on":""}" d="M240,400 C340,370 420,350 500,350"/>
+          <path class="sf ${gridW>20?"on rev":gridW<-20?"on":""}" d="M520,370 C660,400 800,430 930,470"/>
+          <path class="sf ${num(c.zappi_power)>200?"on":""}" d="M540,400 C650,460 760,500 870,520"/>
+          <circle class="sfdot" cx="700" cy="70" r="7"/><circle class="sfdot" cx="240" cy="400" r="7"/>
+          <circle class="sfdot" cx="930" cy="470" r="7"/><circle class="sfdot" cx="870" cy="520" r="7"/>
         </svg>
-        <span class="callout co-solar">Solar <b>${n(c.solar)}W</b></span>
-        <span class="callout co-batt2">Battery <b>${n(c.soc)}%</b></span>
-        <span class="callout co-grid">${gridLabel} <b>${Math.abs(Math.round(gridW))}W</b></span>
-        <img class="heroimg" src="https://stewykes-source.github.io/ha-new-era-card/house.jpg" alt=""><div class="heroring">${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
-        <div class="heroinfo"><div class="label">Battery · ${s(c.battery_status)}</div>
-        <div class="big">${n(c.battery_power)}<span>W</span></div>
-        <div class="note statusline">${num(c.battery_power)<0?"Battery is covering the house":num(c.battery_power)>0?"Battery is charging":"House is running on solar/grid"} · export ${s(c.worthwhile)==="on"?"worthwhile now":"not worthwhile yet"} · cars ready at ${n(c.ioniq_level)}% / ${n(c.niro_level)}%</div><div class="note">Overnight floor 50% · discharge tonight ${onoff(c.discharge_tonight)}${(()=>{const w=num(c.battery_power); if(Math.abs(w)<20) return ""; const kwh=(w<0?soc:100-soc)/100*3.2256; const h=kwh*1000/Math.abs(w); if(h>8) return w<0?" · sipping power":" · trickle charging"; return " · ~"+(h<1?Math.round(h*60)+" min":h.toFixed(1)+" hrs")+(w<0?" of battery left":" to full");})()}</div><div class="spark" data-spark></div>
-        ${bar(soc)}<div class="row"><span>Today £${n(c.cost_today,2)} in</span>
-        <span>£${n(c.earnings_today,2)} earned</span></div></div></section>
-      <section class="panel flowpanel"><div class="label">Power flow · live</div>
-        <div class="flow">${flow(I.sun,"Solar",n(c.solar)+"W","amber"+(solarW>20?"":" dim"))}
-        ${wire(solarWire)}${flow(I.home,"House",n(c.home_load)+"W","blue")}
-        ${wire(battWire)}${flow(I.bolt,battLabel,Math.abs(Math.round(battW))+"W","green"+(Math.abs(battW)>20?"":" dim"))}
-        ${wire(gridWire)}${flow(I.grid,gridLabel,Math.abs(Math.round(gridW))+"W","violet"+(Math.abs(gridW)>20?"":" dim"))}</div></section>
-      <div class="grid">
-        ${tile(I.plug,"Import now",p(c.import_rate)+"p","Next slot "+p(c.next_rate)+"p · <span class=\"countdown\">Next rate soon</span>")}
-        ${tile(I.pound,"Export now",p(c.export_rate)+"p","Earned £"+n(c.earnings_today,2)+" today")}
-        ${tile(I.car,"Ioniq 5",n(c.ioniq_level)+"%",n(c.ioniq_range)+" miles",bar(num(c.ioniq_level)))}
-        ${tile(I.car,"Niro EV",n(c.niro_level)+"%",n(c.niro_range)+" miles",bar(num(c.niro_level)))}
-      </div>
-      <section class="strip"><span>Imported <b>${n(c.import_today,2)}kWh</b></span>
-        <span>Exported <b>${n(c.export_today,2)}kWh</b></span>
-        <span>Solar <b>${n(c.solar_today,2)}kWh</b></span>
-        <span>Zappi <b>${s(c.zappi_status)}</b></span></section>`;
+        <a class="pin pin-solar" href="/new-era-test/battery${kioskQ}" data-view="battery">${I.sun}<span>Solar<b>${n(c.solar)}W</b></span></a>
+        <a class="pin pin-house" href="/new-era-test/overview${kioskQ}" data-view="overview">${I.home}<span>House<b>${n(c.home_load)}W</b></span></a>
+        <a class="pin pin-batt" href="/new-era-test/battery${kioskQ}" data-view="battery">${I.bolt}<span>Battery ${n(c.soc)}%<b>${Math.abs(Math.round(battW))}W ${battW<-20?"to house":battW>20?"charging":"idle"}</b></span></a>
+        <a class="pin pin-grid" href="/new-era-test/octopus${kioskQ}" data-view="octopus">${I.grid}<span>${gridLabel}<b>${Math.abs(Math.round(gridW))}W · ${p(c.export_rate)}p out</b></span></a>
+        <a class="pin pin-car" href="/new-era-test/cars${kioskQ}" data-view="cars">${I.car}<span>Ioniq ${n(c.ioniq_level)}% · Niro ${n(c.niro_level)}%<b>Zappi ${s(c.zappi_status)}</b></span></a>
+        <a class="pin pin-money" href="/new-era-test/octopus${kioskQ}" data-view="octopus">${I.pound}<span>Import ${p(c.import_rate)}p<b>Today £${n(c.cost_today,2)} · earned £${n(c.earnings_today,2)}</b></span></a>
+        <a class="pin pin-voice" href="/new-era-test/voice${kioskQ}" data-view="voice">${I.mic}<span>Barry<b>Talk to the house</b></span></a>
+        <div class="stage-ring">${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
+        <div class="dock">
+          <span>Imported <b>${n(c.import_today,2)}kWh</b></span>
+          <span>Exported <b>${n(c.export_today,2)}kWh</b></span>
+          <span>Solar today <b>${n(c.solar_today,2)}kWh</b></span>
+          <span>Next slot <b>${p(c.next_rate)}p</b></span>
+        </div>
+      </section>`;
     }
 
     const css = `<style>
@@ -558,6 +550,29 @@ class NewEraCard extends HTMLElement {
       .co-solar{top:14px;right:14px;left:auto}
       .co-grid{bottom:14px;right:14px;left:auto}
       .co-batt2{bottom:14px;left:14px;right:auto}
+    
+      .stage{position:relative;height:calc(100dvh - 190px);min-height:520px}
+      .pin{position:absolute;z-index:5;display:flex;align-items:center;gap:10px;
+        background:rgba(8,13,20,.68);border:1px solid rgba(45,212,191,.45);color:#fff;
+        border-radius:999px;padding:10px 16px 10px 10px;text-decoration:none;
+        backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 10px 30px rgba(0,0,0,.45);
+        transition:transform .15s,border-color .15s}
+      .pin:hover,.pin:active{transform:scale(1.05);border-color:#2dd4bf}
+      .pin span{display:flex;flex-direction:column;font-size:12px;color:#c7d6e2;line-height:1.25}
+      .pin b{font-size:16px;color:#fff;white-space:nowrap}
+      .pin-solar{top:4%;right:8%}.pin-house{top:38%;left:44%}
+      .pin-batt{bottom:18%;left:4%}.pin-grid{bottom:22%;right:3%}
+      .pin-car{bottom:6%;right:10%}.pin-money{top:6%;left:4%}
+      .pin-voice{top:24%;left:3%}
+      .stage-ring{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);z-index:4;
+        background:rgba(8,13,20,.55);border-radius:50%;backdrop-filter:blur(10px)}
+      .dock{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:5;
+        display:flex;gap:26px;white-space:nowrap;background:rgba(8,13,20,.68);
+        border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:12px 24px;
+        font-size:13px;color:#c7d6e2;backdrop-filter:blur(14px)}
+      .dock b{color:#fff}
+      @media(max-width:760px){.dock{gap:12px;font-size:11px;padding:10px 14px;max-width:96%;overflow:auto}
+        .pin b{font-size:13px}.pin-house{left:34%}}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
@@ -578,7 +593,7 @@ class NewEraCard extends HTMLElement {
         if (link) link.click();
       }, {passive:true});
     }
-    this.shadowRoot.querySelectorAll("nav a[data-view]").forEach(a => {
+    this.shadowRoot.querySelectorAll("a[data-view]").forEach(a => {
       a.addEventListener("click", (e) => {
         e.preventDefault();
         const v = a.getAttribute("data-view");
