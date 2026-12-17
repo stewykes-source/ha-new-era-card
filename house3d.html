@@ -532,188 +532,222 @@ add(zap, new THREE.Mesh(new THREE.TubeGeometry(
   new THREE.CatmullRomCurve3(cablePts), 24, .032, 8), plain(0x191d20,.6)), 0,0,0);
 box(zap, .12,.3,.12, darkMetal, -.08,.42,.36, .5);                  // plug holster
 
-/* ---------- cars: Hyundai Ioniq 5 (left) + Kia Niro EV 2023 (right) ----------
-   Local axes: +z = nose (parked nose-out to street), x = width, y = up.
-   Bodies/glasshouses are extruded side profiles so each silhouette reads
-   correctly from front, side and rear. Dimensions in metres, to scale. */
-function profileMesh(points, width, mat, bevel=.035){
-  const sh = new THREE.Shape();
-  sh.moveTo(points[0][0], points[0][1]);
-  for(let i=1;i<points.length;i++) sh.lineTo(points[i][0], points[i][1]);
+/* ---------- cars matched to Steven's reference photos ----------
+   LEFT Hyundai Ioniq 5: matte blue-grey, black pano roof/mirrors/lower trim,
+   red pinstripe + calipers, black angular aero wheels.
+   RIGHT Kia Niro EV: mid grey, body roof + dark pano panel, silver window
+   surround, diamond-cut wheels. Local +z = nose-out. */
+function profileMesh(points,width,mat,bevel=.045){
+  const sh=new THREE.Shape(); sh.moveTo(points[0][0],points[0][1]);
+  for(let i=1;i<points.length;i++) sh.lineTo(points[i][0],points[i][1]);
   sh.closePath();
-  const geo = new THREE.ExtrudeGeometry(sh, {depth:width-bevel*2, bevelEnabled:true,
-    bevelThickness:bevel, bevelSize:bevel*.8, bevelSegments:2, steps:1});
-  geo.rotateY(-Math.PI/2);              // shape x (length) -> world +z, extrusion -> x
-  geo.translate(width/2-bevel, 0, 0);
-  const m = new THREE.Mesh(geo, mat);
-  m.castShadow = true; m.receiveShadow = true;
-  return m;
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:width-bevel*2,bevelEnabled:true,
+    bevelThickness:bevel,bevelSize:bevel*.85,bevelSegments:3,steps:1});
+  geo.rotateY(-Math.PI/2); geo.translate(width/2-bevel,0,0);
+  const m=new THREE.Mesh(geo,mat); m.castShadow=m.receiveShadow=true; return m;
 }
-const carGlass = std({color:0x101c26, roughness:.08, metalness:.6,
-                      emissive:0x1c3448, emissiveIntensity:.35});
-const tyreMat  = plain(0x121418,.94);
-const cladBlk  = plain(0x1d2126,.8);
-const cladSil  = std({color:0xc3c9cd, roughness:.38, metalness:.65});
-const ledWhite = std({color:0xf4faff, emissive:0xd6ecff, emissiveIntensity:1.15, roughness:.2});
-const ledRed   = std({color:0xc01622, emissive:0x8f0d18, emissiveIntensity:.95, roughness:.25});
+const carGlass=std({color:0x2a3d47,roughness:.06,metalness:.35,transparent:true,opacity:.62,
+  emissive:0x16242e,emissiveIntensity:.25});
+const tyreMat=plain(0x101215,.96), cladBlk=plain(0x14171b,.72), glossBlk=plain(0x0c0e11,.28,.25);
+const ledWhite=std({color:0xf6fbff,emissive:0xd9efff,emissiveIntensity:1.5,roughness:.18});
+const ledRed=std({color:0xc01622,emissive:0x900d18,emissiveIntensity:1.05,roughness:.25});
+const redTrim=std({color:0xd21f2c,roughness:.38,metalness:.2,emissive:0x4d050a,emissiveIntensity:.35});
+const seatMat=plain(0xb9bcba,.92), cabinMat=plain(0x252a2e,.9);
 
-function carWheel(g, x, z, r, style){
-  const w = new THREE.Group(); w.position.set(x, r, z); g.add(w);
-  cyl(w, r, r, .24, tyreMat, 0,0,0, 0,0,Math.PI/2, 32);                    // tyre
-  cyl(w, r*.97, r*.97, .245, plain(0x1a1d21,.9), 0,0,0, 0,0,Math.PI/2, 32);
-  const out = Math.sign(x)*.125;
-  cyl(w, r*.62, r*.62, .03, plain(0x2a2f36,.5,.5), out,0,0, 0,0,Math.PI/2, 28); // rim well
-  if(style==='turbine'){            // Ioniq 5 aero turbine: many angled blades
-    for(let i=0;i<14;i++){ const a=i/14*Math.PI*2;
-      const b = box(w, .035, r*.58, r*.17, cladSil, out, Math.sin(a)*r*.34, Math.cos(a)*r*.34);
-      b.rotation.x = Math.PI/2-a+.5; }
-    cyl(w, r*.2, r*.2, .05, cladSil, out,0,0, 0,0,Math.PI/2, 20);
-  } else {                          // Niro aero: five split spokes
-    for(let i=0;i<5;i++){ const a=i/5*Math.PI*2;
-      [-.16,.16].forEach(off=>{
-        const b = box(w, .035, r*.6, r*.15, aluMat, out, Math.sin(a+off)*r*.34, Math.cos(a+off)*r*.34);
-        b.rotation.x = Math.PI/2-(a+off); }); }
-    cyl(w, r*.22, r*.22, .05, darkMetal, out,0,0, 0,0,Math.PI/2, 20);
+function interior(g,frontZ,rearZ,width=1.34){
+  box(g,width,.1,frontZ-rearZ,cabinMat,0,.98,(frontZ+rearZ)/2);          // cabin floor/tub
+  box(g,width,.22,.34,cabinMat,0,1.12,frontZ-.12);                        // dashboard
+  [-.34,.34].forEach(x=>{                                                 // front seats
+    box(g,.52,.13,.52,seatMat,x,1.03,frontZ-.72);
+    const bk=box(g,.52,.48,.13,seatMat,x,1.24,frontZ-1.0); bk.rotation.x=-.16;
+    box(g,.3,.15,.1,seatMat,x,1.5,frontZ-1.08);
+  });
+  box(g,width-.12,.14,.5,seatMat,0,1.06,rearZ+.34);                       // rear bench
+  const rb=box(g,width-.12,.44,.13,seatMat,0,1.24,rearZ+.1); rb.rotation.x=-.14;
+  const sw=add(g,new THREE.Mesh(new THREE.TorusGeometry(.19,.025,8,24),cabinMat),
+    .36,1.24,frontZ-.38,-.5,0,0);                                         // steering wheel (RHD)
+}
+function archDisc(g,x,z,r){
+  const d=add(g,new THREE.Mesh(new THREE.CircleGeometry(r+.085,32),plain(0x090b0d,.95)),
+    x,r+.015,z,0,x>0?Math.PI/2:-Math.PI/2,0); d.castShadow=false;
+}
+function carWheel(g,x,z,r,style){
+  archDisc(g,Math.sign(x)*(Math.abs(x)+.055),z,r);
+  const w=new THREE.Group(); w.position.set(x,r,z); g.add(w);
+  cyl(w,r,r,.25,tyreMat,0,0,0,0,0,Math.PI/2,36);
+  const out=Math.sign(x)*.128;
+  cyl(w,r*.66,r*.66,.025,plain(0x343a40,.45,.6),out*.82,0,0,0,0,Math.PI/2,32); // brake disc
+  if(style==='ioniq'){
+    box(w,.05,.2,.11,redTrim,out*.9,.08,-r*.38);                           // red caliper
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.35;
+      const s=box(w,.045,r*.72,r*.34,glossBlk,out,Math.sin(a)*r*.36,Math.cos(a)*r*.36);
+      s.rotation.x=Math.PI/2-a+.28;                                         // angular aero blade
+      const e=box(w,.05,r*.62,.035,aluMat,out+Math.sign(x)*.006,
+        Math.sin(a+.18)*r*.38,Math.cos(a+.18)*r*.38); e.rotation.x=Math.PI/2-a+.1;
+    }
+    cyl(w,r*.2,r*.2,.055,glossBlk,out,0,0,0,0,Math.PI/2,24);
+  }else{
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2;
+      [-.17,.17].forEach(off=>{
+        const s=box(w,.04,r*.68,r*.17,glossBlk,out,Math.sin(a+off)*r*.36,Math.cos(a+off)*r*.36);
+        s.rotation.x=Math.PI/2-(a+off);
+        const e=box(w,.048,r*.68,.032,chromeMat,out+Math.sign(x)*.005,
+          Math.sin(a+off+.11)*r*.36,Math.cos(a+off+.11)*r*.36); e.rotation.x=Math.PI/2-(a+off);
+      });
+    }
+    cyl(w,r*.21,r*.21,.055,plain(0x2b3035,.4,.5),out,0,0,0,0,Math.PI/2,24);
   }
-  w.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
-  return w;
+  w.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
 }
-function archTrim(g, x, z, r, mat, tube=.075){
-  const a = add(g, new THREE.Mesh(new THREE.TorusGeometry(r+.07, tube, 10, 24, Math.PI), mat),
-                x, r+.02, z, 0, Math.PI/2, 0);
-  a.scale.z = 1; return a;
+function archTrim(g,x,z,r,mat,tube=.07){
+  add(g,new THREE.Mesh(new THREE.TorusGeometry(r+.075,tube,10,28,Math.PI),mat),x,r+.02,z,0,Math.PI/2,0);
 }
-function mirrorsHandles(g, halfW, mirrorY, mirrorZ, handleY, paint){
+function mirrors(g,halfW,y,z,mat){
   [-1,1].forEach(s=>{
-    box(g, .16,.05,.06, paint, s*(halfW+.05), mirrorY-.06, mirrorZ);       // mirror stalk
-    box(g, .1,.17,.26, paint, s*(halfW+.13), mirrorY, mirrorZ);            // mirror housing
-    box(g, .02,.13,.21, carGlass, s*(halfW+.185), mirrorY, mirrorZ);       // mirror glass
-    box(g, .025,.035,.3, cladBlk, s*(halfW+.012), handleY, .28);           // flush handles
-    box(g, .025,.035,.3, cladBlk, s*(halfW+.012), handleY, -.72);
+    box(g,.18,.045,.07,mat,s*(halfW+.04),y-.07,z);
+    const h=box(g,.11,.18,.3,mat,s*(halfW+.14),y,z); h.rotation.y=s*.08;
+    box(g,.02,.14,.24,carGlass,s*(halfW+.2),y,z);
   });
 }
-function plates(g, frontZ, rearZ, frontY=.46, rearY=.52){
-  box(g, .8,.2,.035, whiteMat, 0, frontY, frontZ);                         // white front plate
-  box(g, .8,.2,.035, plain(0xf5c518,.5), 0, rearY, rearZ);                 // yellow rear plate
-  box(g, .62,.09,.04, plain(0x22262b,.6), 0, frontY, frontZ+.004);         // plate text block
-  box(g, .62,.09,.04, plain(0x22262b,.6), 0, rearY, rearZ-.004);
+function shutLines(g,halfW,y,zs,h=.62){
+  [-1,1].forEach(s=>zs.forEach(z=>box(g,.018,h,.022,plain(0x20262b,.7),s*(halfW+.008),y,z)));
+}
+function plates(g,frontZ,rearZ,frontY=.48,rearY=.54){
+  box(g,.82,.2,.035,whiteMat,0,frontY,frontZ);
+  box(g,.82,.2,.035,plain(0xf5c518,.5),0,rearY,rearZ);
+  box(g,.6,.085,.042,plain(0x22262b,.6),0,frontY,frontZ+.004);
+  box(g,.6,.085,.042,plain(0x22262b,.6),0,rearY,rearZ-.004);
+}
+function sharkFin(g,y,z,mat){
+  const f=add(g,new THREE.Mesh(new THREE.ConeGeometry(.09,.22,4),mat),0,y,z);
+  f.scale.set(.45,1,1.5); f.rotation.y=Math.PI/4;
 }
 
-/* ===== Hyundai Ioniq 5 2022 — Digital Teal / green metallic, LEFT (-x) =====
-   4.64m long, 1.89m wide, 1.61m tall, 3.0m wheelbase: long, low, angular. */
+/* ===== Hyundai Ioniq 5 — matte blue-grey, LEFT ===== */
 function ioniq5(){
-  const g = new THREE.Group();
-  const paint = std({color:0x1f6f63, roughness:.24, metalness:.72});      // green-tinted teal metallic
-  const paintDk = std({color:0x18574e, roughness:.3, metalness:.7});
-  /* lower body: flat clamshell bonnet, upright nose, raked hatch tail */
-  g.add(profileMesh([
-    [2.28,.30],[2.34,.62],[2.30,.84],[1.55,.94],[.78,.99],[-1.80,1.03],
-    [-2.24,.98],[-2.34,.62],[-2.30,.30],[1.9,.20],[-1.9,.20]
-  ], 1.89, paint));
-  /* black glasshouse: long raked windscreen, flat roof, sloping hatch */
-  g.add(profileMesh([
-    [.82,.96],[.02,1.54],[-1.18,1.57],[-2.06,1.04],[-1.92,.96]
-  ], 1.66, carGlass, .03));
-  const roof = box(g, 1.62,.07,1.32, paint, 0,1.585,-.58); roof.rotation.x=.012;
-  box(g, 1.5,.05,.34, paintDk, 0,1.56,-1.42).rotation.x=-.42;              // rear spoiler lip
-  [-1,1].forEach(s=>{                                                      // A/B/C pillars
-    box(g, .05,.62,.1, cladBlk, s*.845,1.26,.42).rotation.x=.98;
-    box(g, .05,.58,.09, cladBlk, s*.845,1.27,-.42);
-    box(g, .05,.6,.34, paint, s*.845,1.24,-1.62).rotation.x=-.72;          // thick C-pillar
-    /* silver lower cladding + diagonal side crease */
-    box(g, .05,.24,3.1, cladSil, s*.945,.34,-.1);
-    box(g, .03,.05,2.5, paintDk, s*.955,.78,-.25).rotation.x=.045;
-    box(g, .04,.1,.9, cladSil, s*.95,.55,1.72).rotation.x=-.18;            // front fender slash
-  });
-  /* wheels: 20in aero turbines, long wheelbase */
-  [[-.86,1.5],[.86,1.5],[-.86,-1.5],[.86,-1.5]].forEach(([x,z])=>{
-    carWheel(g, x, z, .365, 'turbine');
-    archTrim(g, Math.sign(x)*.93, z, .365, cladSil, .085);                // silver arches
-  });
-  mirrorsHandles(g, .945, 1.14, .72, .94, paint);
-  /* front: full-width light bar + parametric pixel headlights */
-  box(g, 1.72,.09,.06, cladBlk, 0,.82,2.335);
-  box(g, 1.66,.035,.07, ledWhite, 0,.845,2.345);                           // light bar
+  const g=new THREE.Group();
+  const paint=std({color:0x6d8ca1,roughness:.46,metalness:.28});          // matte blue-grey/teal
+  const paintDk=std({color:0x557487,roughness:.5,metalness:.25});
+  g.add(profileMesh([[2.26,.28],[2.35,.58],[2.31,.82],[1.62,.93],[.82,.98],
+    [-1.82,1.02],[-2.25,.97],[-2.35,.6],[-2.29,.28],[1.9,.18],[-1.9,.18]],1.89,paint,.055));
+  interior(g,.72,-1.72,1.36);
+  g.add(profileMesh([[.84,.95],[.04,1.53],[-1.16,1.57],[-2.08,1.03],[-1.9,.95]],1.64,carGlass,.035));
+  const roof=box(g,1.58,.075,1.42,glossBlk,0,1.585,-.56); roof.rotation.x=.012; // black pano roof
+  box(g,1.34,.035,1.12,std({color:0x18222a,roughness:.12,metalness:.4}),0,1.63,-.56);
+  box(g,1.46,.055,.36,glossBlk,0,1.55,-1.45).rotation.x=-.4;               // spoiler
+  sharkFin(g,1.7,-1.28,glossBlk);
   [-1,1].forEach(s=>{
-    box(g, .56,.2,.06, cladBlk, s*.6,.7,2.34);                             // pixel lamp housing
-    for(let r=0;r<2;r++) for(let c=0;c<4;c++)
-      box(g, .09,.07,.07, ledWhite, s*.6+(c-1.5)*.125, .745-r*.095, 2.355); // square pixels
-    box(g, .34,.16,.05, cladSil, s*.68,.36,2.33);                          // silver bumper corners
+    box(g,.055,.62,.1,glossBlk,s*.83,1.25,.4).rotation.x=.98;
+    box(g,.055,.58,.09,glossBlk,s*.83,1.26,-.42);
+    box(g,.055,.6,.36,paint,s*.83,1.23,-1.6).rotation.x=-.72;              // body C-pillar
+    box(g,.06,.26,3.15,cladBlk,s*.945,.32,-.08);                           // black sill cladding
+    box(g,.025,.028,3.2,redTrim,s*.978,.205,-.08);                         // red side pinstripe
+    const cr=box(g,.025,.045,2.45,paintDk,s*.958,.72,-.28); cr.rotation.x=.07; // diagonal crease
+    box(g,.04,.16,.85,cladBlk,s*.95,.52,1.74).rotation.x=-.2;
+    box(g,.025,.035,.3,paintDk,s*.962,.92,.3);                             // flush handles
+    box(g,.025,.035,.3,paintDk,s*.962,.92,-.72);
   });
-  box(g, 1.3,.14,.06, cladSil, 0,.3,2.32);                                 // silver skid plate
-  box(g, .2,.05,.04, chromeMat, 0,.93,2.3);                                // Hyundai badge
-  /* rear: pixel taillights + full-width bar, silver diffuser */
-  box(g, 1.7,.2,.06, cladBlk, 0,.88,-2.335);
-  box(g, 1.64,.04,.07, ledRed, 0,.93,-2.345);
-  [-1,1].forEach(s=>{ for(let r=0;r<2;r++) for(let c=0;c<4;c++)
-    box(g, .09,.07,.07, ledRed, s*.6+(c-1.5)*.125, .865-r*.095, -2.355); });
-  box(g, 1.45,.2,.06, cladSil, 0,.34,-2.32);
-  box(g, .34,.05,.04, chromeMat, 0,.72,-2.36);                             // IONIQ 5 lettering block
-  cyl(g, .11,.11,.03, paintDk, .96,.82,-1.95, 0,0,Math.PI/2, 20);          // charge port flap
-  plates(g, 2.37, -2.37, .5, .55);
-  g.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+  shutLines(g,.95,.68,[.62,-.38,-1.28],.58);
+  [[-.86,1.5],[.86,1.5],[-.86,-1.5],[.86,-1.5]].forEach(([x,z])=>{
+    carWheel(g,x,z,.37,'ioniq'); archTrim(g,Math.sign(x)*.94,z,.37,cladBlk,.085);
+  });
+  mirrors(g,.945,1.15,.7,glossBlk);                                        // black mirrors
+  [-.42,.42].forEach(x=>{const c=box(g,.025,.018,1.25,paintDk,x,.985,1.45);c.rotation.x=.055}); // bonnet creases
+  /* nose: black panel, silver textured strip + red tick, pixel U lights */
+  box(g,1.74,.24,.07,glossBlk,0,.76,2.335);
+  box(g,1.78,.11,.075,aluMat,0,.64,2.345);
+  for(let i=0;i<25;i++) box(g,.018,.09,.082,plain(0x6d767d,.5,.5),-.78+i*.065,.64,2.35);
+  box(g,.045,.11,.09,redTrim,-.28,.64,2.355);                              // red tick
+  [-1,1].forEach(s=>{
+    box(g,.58,.2,.07,glossBlk,s*.6,.78,2.35);
+    [-.14,.14].forEach(off=>{                                              // pixel U/DRL blocks
+      box(g,.2,.035,.085,ledWhite,s*.6+off,.845,2.365);
+      box(g,.2,.035,.085,ledWhite,s*.6+off,.725,2.365);
+      box(g,.035,.15,.085,ledWhite,s*.6+off+(off<0?-.085:.085),.785,2.365);
+    });
+    const bl=box(g,.42,.3,.07,aluMat,s*.66,.34,2.34); bl.rotation.z=-s*.28; // silver corner blade
+    box(g,.3,.34,.06,glossBlk,s*.78,.36,2.32);
+  });
+  box(g,1.25,.34,.07,glossBlk,0,.36,2.335);                                // aggressive intake
+  for(let i=0;i<3;i++) box(g,1.1,.035,.08,plain(0x2c3339,.6),0,.27+i*.1,2.345);
+  box(g,1.82,.032,.08,redTrim,0,.185,2.35);                                // red front pinstripe
+  const badge=add(g,new THREE.Mesh(new THREE.TorusGeometry(.09,.018,8,28),chromeMat),0,.94,2.31,-.35,0,0);
+  badge.scale.set(1.45,.72,1);
+  /* rear pixel bar, black diffuser, red stripe */
+  box(g,1.72,.22,.07,glossBlk,0,.88,-2.345);
+  box(g,1.64,.04,.085,ledRed,0,.94,-2.36);
+  [-1,1].forEach(s=>{for(let r=0;r<2;r++)for(let c=0;c<4;c++)
+    box(g,.09,.07,.085,ledRed,s*.6+(c-1.5)*.125,.865-r*.095,-2.365)});
+  box(g,1.55,.3,.07,cladBlk,0,.36,-2.335);
+  box(g,1.8,.032,.08,redTrim,0,.2,-2.35);
+  box(g,.36,.05,.045,chromeMat,0,.7,-2.37);
+  cyl(g,.11,.11,.03,paintDk,.965,.82,-1.95,0,0,Math.PI/2,20);
+  plates(g,2.39,-2.39,.5,.56);
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   return g;
 }
 
-/* ===== Kia Niro EV 2023 — grey metallic, RIGHT (+x) =====
-   4.42m long, 1.83m wide, 1.57m tall, 2.72m wheelbase: taller, rounder SUV. */
+/* ===== Kia Niro EV 2023 — mid grey, RIGHT ===== */
 function niroEV(){
-  const g = new THREE.Group();
-  const paint = std({color:0x767d84, roughness:.3, metalness:.68});       // grey metallic
-  const paintDk = std({color:0x5d646b, roughness:.36, metalness:.65});
-  /* lower body: taller bonnet, rounded nose, upright tail */
-  g.add(profileMesh([
-    [2.14,.30],[2.22,.66],[2.14,.92],[1.4,1.02],[.68,1.06],[-1.78,1.09],
-    [-2.16,1.02],[-2.22,.6],[-2.16,.30],[1.8,.2],[-1.8,.2]
-  ], 1.83, paint));
-  /* glasshouse: steeper screen, arched roof, near-vertical hatch */
-  g.add(profileMesh([
-    [.72,1.02],[-.02,1.5],[-1.22,1.54],[-1.98,1.12],[-1.86,1.02]
-  ], 1.6, carGlass, .03));
-  const roof = box(g, 1.56,.07,1.34, paint, 0,1.555,-.62); roof.rotation.x=.01;
-  [-1,1].forEach(s=>{                                                      // roof rails
-    cyl(g, .032,.032,1.5, cladBlk, s*.66,1.63,-.62, Math.PI/2);
-    box(g, .05,.6,.1, cladBlk, s*.815,1.28,.36).rotation.x=.9;             // A-pillar
-    box(g, .05,.54,.09, cladBlk, s*.815,1.29,-.42);                        // B-pillar
-    box(g, .05,.56,.3, paint, s*.815,1.27,-1.56).rotation.x=-.6;           // C-pillar
-    box(g, .05,.3,2.9, cladBlk, s*.915,.34,-.05);                          // black lower cladding
-    box(g, .03,.05,2.3, paintDk, s*.925,.82,-.2).rotation.x=.03;           // side crease
+  const g=new THREE.Group();
+  const paint=std({color:0x7b8085,roughness:.34,metalness:.55});
+  const paintDk=std({color:0x60666c,roughness:.4,metalness:.5});
+  g.add(profileMesh([[2.13,.28],[2.23,.64],[2.15,.9],[1.42,1.01],[.7,1.05],
+    [-1.78,1.08],[-2.16,1.01],[-2.23,.58],[-2.15,.28],[1.8,.18],[-1.8,.18]],1.83,paint,.06));
+  interior(g,.62,-1.66,1.32);
+  g.add(profileMesh([[.74,1.01],[-.02,1.5],[-1.2,1.54],[-1.98,1.11],[-1.85,1.01]],1.58,carGlass,.035));
+  const roof=box(g,1.54,.075,1.38,paint,0,1.555,-.6); roof.rotation.x=.01; // body-colour roof
+  box(g,1.08,.04,1.02,std({color:0x20272d,roughness:.14,metalness:.35}),0,1.6,-.58); // pano sunroof
+  box(g,1.42,.06,.4,paint,0,1.54,-1.5).rotation.x=-.3;
+  sharkFin(g,1.66,-1.3,paint);
+  [-1,1].forEach(s=>{
+    cyl(g,.032,.032,1.52,cladBlk,s*.68,1.63,-.6,Math.PI/2);                // black roof rails
+    box(g,.05,.6,.1,paint,s*.805,1.27,.34).rotation.x=.9;
+    box(g,.05,.54,.09,cladBlk,s*.805,1.28,-.42);
+    box(g,.05,.56,.3,paint,s*.805,1.26,-1.54).rotation.x=-.6;
+    const sur=box(g,.025,.035,1.95,chromeMat,s*.815,1.47,-.55); sur.rotation.x=.025; // silver window surround
+    box(g,.06,.3,2.9,cladBlk,s*.915,.33,-.05);
+    const cr=box(g,.025,.04,2.3,paintDk,s*.928,.8,-.2); cr.rotation.x=.035;
+    box(g,.03,.045,.26,paintDk,s*.935,.96,.28);                            // body-colour handles
+    box(g,.03,.045,.26,paintDk,s*.935,.96,-.72);
   });
-  box(g, 1.44,.06,.4, paint, 0,1.55,-1.5).rotation.x=-.3;                  // rear spoiler
-  /* wheels: aero split-spokes, shorter wheelbase */
+  shutLines(g,.92,.7,[.58,-.38,-1.24],.6);
   [[-.83,1.36],[.83,1.36],[-.83,-1.36],[.83,-1.36]].forEach(([x,z])=>{
-    carWheel(g, x, z, .345, 'aero');
-    archTrim(g, Math.sign(x)*.9, z, .345, cladBlk, .09);                   // black arches
+    carWheel(g,x,z,.35,'niro'); archTrim(g,Math.sign(x)*.9,z,.35,cladBlk,.09);
   });
-  mirrorsHandles(g, .915, 1.18, .66, .98, paint);
-  /* front: closed EV grille panel + heartbeat LED DRLs */
-  box(g, 1.34,.34,.06, paintDk, 0,.78,2.2);                                // closed grille panel
-  for(let r=0;r<3;r++) for(let c=0;c<9;c++)
-    box(g, .045,.045,.03, chromeMat, (c-4)*.14, .68+r*.1, 2.24);           // grille texture dots
-  cyl(g, .1,.1,.04, cladBlk, 0,.78,2.24, Math.PI/2,0,0, 20);               // charge port (front)
+  mirrors(g,.915,1.18,.64,paint);                                          // body-colour mirrors
+  [-.38,.38].forEach(x=>{const c=box(g,.022,.016,1.05,paintDk,x,1.045,1.38);c.rotation.x=.07});
+  /* closed grille, silver strip, KIA badge, heartbeat lights */
+  box(g,1.42,.3,.07,paintDk,0,.8,2.205);
+  box(g,.42,.24,.085,paint,0,.78,2.225);                                   // charge-port cover
+  [-.55,0,.55].forEach((x,i)=>{const st=box(g,.62,.035,.085,chromeMat,x,.98,2.225);
+    st.rotation.z=(i-1)*-.06});
+  box(g,.3,.055,.05,chromeMat,0,1.06,2.21);                                // KIA badge block
   [-1,1].forEach(s=>{
-    box(g, .52,.2,.06, cladBlk, s*.62,.94,2.19);                           // headlamp housing
-    const d1 = box(g, .34,.05,.07, ledWhite, s*.55,1.0,2.21); d1.rotation.z=s*.42;   // heartbeat DRL
-    const d2 = box(g, .3,.05,.07, ledWhite, s*.74,.9,2.21);  d2.rotation.z=-s*.55;
-    box(g, .16,.09,.07, ledWhite, s*.62,.86,2.21);                         // main beam
-    box(g, .3,.22,.05, cladBlk, s*.7,.42,2.19);                            // bumper intake corners
+    box(g,.54,.24,.07,glossBlk,s*.62,.82,2.21);
+    const a=box(g,.36,.045,.09,ledWhite,s*.54,.9,2.24); a.rotation.z=s*.38; // heartbeat DRL
+    const b=box(g,.32,.045,.09,ledWhite,s*.75,.78,2.24); b.rotation.z=-s*.62;
+    box(g,.18,.1,.09,ledWhite,s*.62,.76,2.24);
+    box(g,.3,.24,.06,cladBlk,s*.72,.4,2.2);
   });
-  box(g, 1.25,.16,.06, cladBlk, 0,.34,2.19);                               // lower intake
-  box(g, .26,.06,.04, chromeMat, 0,1.04,2.2);                              // KIA badge
-  /* rear: vertical boomerang taillights */
+  box(g,1.3,.34,.07,glossBlk,0,.38,2.205);                                 // lower intake
+  for(let i=0;i<3;i++) box(g,1.14,.035,.085,plain(0x30363c,.6),0,.29+i*.1,2.215);
+  box(g,1.55,.07,.085,aluMat,0,.2,2.22);                                   // silver skid trim
+  /* boomerang rear lights */
   [-1,1].forEach(s=>{
-    const v = box(g, .13,.62,.06, ledRed, s*.8,.98,-2.21); v.rotation.z=-s*.1;
-    const h = box(g, .4,.11,.06, ledRed, s*.62,1.26,-2.21); h.rotation.z=s*.12;
-    box(g, .3,.14,.05, cladBlk, s*.68,.4,-2.2);
+    const v=box(g,.13,.64,.07,ledRed,s*.8,.98,-2.225); v.rotation.z=-s*.1;
+    const h=box(g,.42,.11,.07,ledRed,s*.61,1.27,-2.225); h.rotation.z=s*.12;
+    box(g,.3,.15,.06,cladBlk,s*.68,.4,-2.21);
   });
-  box(g, 1.4,.18,.06, cladBlk, 0,.36,-2.2);                                // rear bumper cladding
-  box(g, .3,.05,.04, chromeMat, 0,.82,-2.24);                              // NIRO lettering block
-  plates(g, 2.24, -2.24, .52, .58);
-  g.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+  box(g,1.42,.2,.07,cladBlk,0,.36,-2.21);
+  box(g,1.35,.06,.08,aluMat,0,.24,-2.22);
+  box(g,.32,.05,.045,chromeMat,0,.84,-2.24);
+  plates(g,2.26,-2.26,.54,.6);
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   return g;
 }
-const ioniqCar = ioniq5(); ioniqCar.position.set(-2.15,.14,6.9); world.add(ioniqCar); // LEFT: Ioniq 5 green
-const niroCar  = niroEV(); niroCar.position.set( 2.15,.14,6.9); world.add(niroCar);  // RIGHT: Niro EV grey
+const ioniqCar=ioniq5(); ioniqCar.position.set(-2.15,.14,6.9); world.add(ioniqCar);
+const niroCar=niroEV(); niroCar.position.set(2.15,.14,6.9); world.add(niroCar);
 
 /* ---------- back garden: fences, shed, trees, shrubs, bins ---------- */
 function fenceRun(w,x,z,ry){
