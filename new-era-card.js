@@ -1,4 +1,4 @@
-// New Era Card v18 — premium custom Lovelace UI, video-style.
+// New Era Card v19 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -207,7 +207,7 @@ class NewEraCard extends HTMLElement {
         ${wire(battWire)}${flow(I.bolt,battLabel,Math.abs(Math.round(battW))+"W","green"+(Math.abs(battW)>20?"":" dim"))}
         ${wire(gridWire)}${flow(I.grid,gridLabel,Math.abs(Math.round(gridW))+"W","violet"+(Math.abs(gridW)>20?"":" dim"))}</div></section>
       <div class="grid">
-        ${tile(I.plug,"Import now",p(c.import_rate)+"p","Next slot "+p(c.next_rate)+"p · today £"+n(c.cost_today,2))}
+        ${tile(I.plug,"Import now",p(c.import_rate)+"p","Next slot "+p(c.next_rate)+"p · <span class=\"countdown\">Next rate soon</span>")}
         ${tile(I.pound,"Export now",p(c.export_rate)+"p","Earned £"+n(c.earnings_today,2)+" today")}
         ${tile(I.car,"Ioniq 5",n(c.ioniq_level)+"%",n(c.ioniq_range)+" miles",bar(num(c.ioniq_level)))}
         ${tile(I.car,"Niro EV",n(c.niro_level)+"%",n(c.niro_range)+" miles",bar(num(c.niro_level)))}
@@ -442,8 +442,23 @@ class NewEraCard extends HTMLElement {
       .auto{transition:transform .2s}.auto:hover{transform:translateY(-2px)}
       .verdict.yes{animation:verdictglow 2.4s ease-in-out infinite alternate}
       @keyframes verdictglow{from{box-shadow:0 0 18px rgba(55,217,154,.14)}to{box-shadow:0 0 42px rgba(55,217,154,.34)}}
+    
+      .hero{position:relative}
+      .hero:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+        background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 48%,transparent 62%);
+        background-size:250% 100%;animation:sheen 7s ease-in-out infinite}
+      @keyframes sheen{0%,55%{background-position:120% 0}85%,100%{background-position:-60% 0}}
+      .ringfg{transition:stroke-dashoffset 1.2s cubic-bezier(.22,1,.36,1)}
+      .clock{font-variant-numeric:tabular-nums;min-width:74px;text-align:center}
+      @media(min-width:1020px){.strip{font-size:15px;padding:16px 20px}.tilevalue{font-size:30px}}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
+    if (!this._tick) this._tick = setInterval(() => {
+      const el = this.shadowRoot?.querySelector(".clock");
+      if (el) el.textContent = new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+      const cd = this.shadowRoot?.querySelector(".countdown");
+      if (cd) { const d=new Date(); const mins=30-(d.getMinutes()%30); cd.textContent = "Next rate in "+mins+" min"; }
+    }, 1000);
     const wrapEl = this.shadowRoot.querySelector(".wrap");
     if (wrapEl) { let tx=null;
       wrapEl.addEventListener("touchstart", e=>{tx=e.touches[0].clientX;}, {passive:true});
