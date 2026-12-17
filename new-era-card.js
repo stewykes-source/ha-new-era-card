@@ -1,4 +1,4 @@
-// New Era Card v17 — premium custom Lovelace UI, video-style.
+// New Era Card v18 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -90,8 +90,9 @@ class NewEraCard extends HTMLElement {
     const views = [["overview","Overview"],["battery","Battery"],["octopus","Octopus"],
       ["cars","Cars"],["voice","Voice"],["system","System"]];
     const kioskQ = /[?&]kiosk\b/.test(window.location.search) ? "?kiosk" : "";
+    const navIcons = {overview:I.home,battery:I.bolt,octopus:I.pound,cars:I.car,voice:I.mic,system:I.cog};
     const nav = `<nav>${views.map(([v,t]) =>
-      `<a href="/new-era-test/${v}${kioskQ}" data-view="${v}" class="${view===v?"active":""}">${t}</a>`).join("")}</nav>`;
+      `<a href="/new-era-test/${v}${kioskQ}" data-view="${v}" class="${view===v?"active":""}"><span class="navic">${navIcons[v]}</span>${t}</a>`).join("")}</nav>`;
     const head = (title, sub) => `
       <header><div><div class="eyebrow">${c.subtitle} · ${dateStr}</div>
       <h1>${title}</h1><div class="sub">${sub}</div></div>
@@ -424,8 +425,25 @@ class NewEraCard extends HTMLElement {
         .inner:has(.flowpanel)>.grid .card{display:flex;flex-direction:column;justify-content:center}
         .inner:has(.flowpanel)>.flowpanel{display:flex;flex-direction:column;justify-content:center}
       }
+    
+      nav a{display:flex;align-items:center;gap:10px}
+      .navic{display:inline-flex}.navic .ic{width:26px;height:26px;border-radius:8px;margin:0;background:rgba(255,255,255,.07)}
+      .navic .ic svg{width:15px;height:15px}
+      nav a.active .ic{background:rgba(6,37,26,.18);color:#06251a;border-color:transparent}
+      .card:before{content:"";position:absolute;top:0;left:18px;right:18px;height:2px;border-radius:2px;
+        background:linear-gradient(90deg,transparent,rgba(127,216,178,.65),transparent)}
+      .wrap[data-view="octopus"]{background:radial-gradient(800px 480px at 90% -10%,rgba(167,139,250,.24),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(98,199,255,.18),transparent 60%),linear-gradient(160deg,#0a1a33,#071224 55%,#050d1d)}
+      .wrap[data-view="cars"]{background:radial-gradient(800px 480px at 90% -10%,rgba(56,189,248,.24),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(55,217,154,.16),transparent 60%),linear-gradient(160deg,#0a1a33,#071224 55%,#050d1d)}
+      .wrap[data-view="voice"]{background:radial-gradient(800px 520px at 50% -10%,rgba(139,92,246,.28),transparent 60%),radial-gradient(700px 500px at 50% 115%,rgba(98,199,255,.18),transparent 60%),linear-gradient(160deg,#0a1a33,#071224 55%,#050d1d)}
+      .orb{position:relative}
+      .orb:after{content:"";position:absolute;inset:-22px;border-radius:50%;border:1px solid rgba(167,139,250,.45);
+        animation:orbring 2.6s ease-out infinite}
+      @keyframes orbring{from{transform:scale(.82);opacity:.9}to{transform:scale(1.18);opacity:0}}
+      .auto{transition:transform .2s}.auto:hover{transform:translateY(-2px)}
+      .verdict.yes{animation:verdictglow 2.4s ease-in-out infinite alternate}
+      @keyframes verdictglow{from{box-shadow:0 0 18px rgba(55,217,154,.14)}to{box-shadow:0 0 42px rgba(55,217,154,.34)}}
             </style>`;
-    this.shadowRoot.innerHTML = css + `<div class="wrap"><div class="inner">${body}</div></div>`;
+    this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     const wrapEl = this.shadowRoot.querySelector(".wrap");
     if (wrapEl) { let tx=null;
       wrapEl.addEventListener("touchstart", e=>{tx=e.touches[0].clientX;}, {passive:true});
