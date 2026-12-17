@@ -1,4 +1,4 @@
-// New Era Card v21 — premium custom Lovelace UI, video-style.
+// New Era Card v22 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -465,6 +465,18 @@ class NewEraCard extends HTMLElement {
         background-clip:text;color:transparent}
       .card,.flowpanel,.hero,.strip{backdrop-filter:blur(22px) saturate(1.35)}
       .tilevalue,.herovalue,.ringbig{text-shadow:0 0 26px rgba(98,199,255,.28)}
+    
+      /* Tesla / EcoFlow / Anker Solix direction */
+      .wrap{background:radial-gradient(900px 520px at 85% -10%,rgba(45,212,191,.14),transparent 60%),linear-gradient(165deg,#10151d,#0a0e14 60%,#070a0f)!important}
+      .card,.hero,.flowpanel,.strip{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.025));border-color:rgba(255,255,255,.09);border-radius:22px}
+      h1{background:linear-gradient(92deg,#fff,#cbd5e1);-webkit-background-clip:text;background-clip:text}
+      nav a.active{background:#f1f5f9;color:#0b0e13;box-shadow:0 8px 24px rgba(255,255,255,.18)}
+      nav a.active .ic{background:rgba(11,14,19,.08);color:#0b0e13}
+      .flowpanel{background:radial-gradient(420px 220px at 50% 0%,rgba(45,212,191,.12),transparent 65%),linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.025))}
+      .fnode .fic{border-radius:50%;width:52px;height:52px}
+      .ringbig{font-weight:800;letter-spacing:-2px}
+      .chip{border-radius:999px;background:rgba(255,255,255,.06)}
+      .eyebrow{color:#2dd4bf;letter-spacing:2.2px}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
