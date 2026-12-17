@@ -1,4 +1,4 @@
-// New Era Card v9 — premium custom Lovelace UI, video-style.
+// New Era Card v10 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -368,7 +368,7 @@ class NewEraCard extends HTMLElement {
     const sparkEl = this.shadowRoot.querySelector("[data-spark]");
     if (sparkEl && hass.callApi) {
       const draw = (pts) => { if (!pts || pts.length < 2) return;
-        const vals = pts.map(v => v[1]); const lo = Math.min(...vals), hi = Math.max(...vals);
+        pts = pts.filter(v => v[1] >= 5 && v[1] <= 100); if (pts.length < 2) return; const vals = pts.map(v => v[1]); const lo = Math.min(...vals), hi = Math.max(...vals);
         const range = Math.max(1, hi - lo);
         const points = pts.map((v,i) => `${(i/(pts.length-1)*560).toFixed(1)},${(54 - (v[1]-lo)/range*46).toFixed(1)}`).join(" ");
         const last = points.split(" ").pop().split(",");
