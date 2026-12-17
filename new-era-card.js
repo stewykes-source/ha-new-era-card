@@ -1,4 +1,4 @@
-// New Era Card v6 — premium custom Lovelace UI, video-style.
+// New Era Card v7 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -87,8 +87,9 @@ class NewEraCard extends HTMLElement {
     const bar = (pct, cls="") => `<div class="bar"><div class="fill ${cls}" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div>`;
     const views = [["overview","Overview"],["battery","Battery"],["octopus","Octopus"],
       ["cars","Cars"],["voice","Voice"],["system","System"]];
+    const kioskQ = /[?&]kiosk\b/.test(window.location.search) ? "?kiosk" : "";
     const nav = `<nav>${views.map(([v,t]) =>
-      `<a href="/new-era-test/${v}" class="${c.view===v?"active":""}">${t}</a>`).join("")}</nav>`;
+      `<a href="/new-era-test/${v}${kioskQ}" class="${c.view===v?"active":""}">${t}</a>`).join("")}</nav>`;
     const head = (title, sub) => `
       <header><div><div class="eyebrow">${c.subtitle} · ${dateStr}</div>
       <h1>${title}</h1><div class="sub">${sub}</div></div>
