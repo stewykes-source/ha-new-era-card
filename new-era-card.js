@@ -1,4 +1,4 @@
-// New Era Card v2 — custom Lovelace card matching the approved mockup.
+// New Era Card v3 — custom Lovelace card matching the approved mockup.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls. Entity IDs come from card
 // config in HA; this file contains no secrets and no personal data.
@@ -160,13 +160,11 @@ class NewEraCard extends HTMLElement {
       <div class="foot">Tap the Assist icon in Home Assistant to talk to Barry. No lights or media players are in HA yet, so voice is questions and energy for now.</div>`;
     } else if (c.view === "system") {
       const autos = [
-        ["Decide discharge",1],["Decide evening",0],["Decide overnight",0],
-        ["Discharge floor",1],["Morning report",1],["Night recharge",1],
-        ["Night stop recharge",1],["Start discharge",1],["Start evening",0],
-        ["Start overnight",0],["Stop discharge",1],["Test charge",0]];
+        ["Discharge floor schedule",1],["Morning report",1],["Night recharge",1],
+        ["Night stop recharge",1],["Start discharge",1],["Stop discharge",1]];
       body = head("System", weatherSub, "HA Core 2026.12.2") + `
       <div class="grid">
-        ${tile("Entities", "566", "12 automations · 7 on, 5 off")}
+        ${tile("Entities", "566", "6 automations · all on")}
         ${tile("Backups", "Daily", "Keep 3 · cloud + local", "green")}
         ${tile("Battery", n(c.soc)+"%", n(c.voltage,1)+"V · "+s(c.battery_status))}
         ${tile("Repairs", "4", "2 updates pending · firmware held", "amber")}
