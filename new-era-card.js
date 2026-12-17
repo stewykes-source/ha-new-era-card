@@ -1,13 +1,10 @@
-// New Era Card v3 — custom Lovelace card matching the approved mockup.
+// New Era Card v4 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
-// Display-only. No controls, no service calls. Entity IDs come from card
-// config in HA; this file contains no secrets and no personal data.
+// Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
   setConfig(config) {
     this._config = Object.assign({
-      view: "overview",
-      title: "Mum & Dad's Home",
-      subtitle: "Rainworth",
+      view: "overview", title: "Mum & Dad's Home", subtitle: "Rainworth",
       weather: "weather.home",
       soc: "sensor.battery_bank_3012050169_battery_bank_soc",
       voltage: "sensor.battery_bank_3012050169_battery_bank_voltage",
@@ -21,8 +18,7 @@ class NewEraCard extends HTMLElement {
       solar_threshold: "input_number.solar_surplus_export_threshold_p",
       min_volts: "input_number.min_volts",
       solar: "sensor.lxp_3_6k_3012050169_pv_total_power",
-      home_load: "sensor.home_load",
-      grid_net: "sensor.grid_net",
+      home_load: "sensor.home_load", grid_net: "sensor.grid_net",
       grid_import_power: "sensor.lxp_3_6k_3012050169_grid_import_power",
       grid_export_power: "sensor.lxp_3_6k_3012050169_grid_export_power",
       import_rate: "sensor.octopus_energy_electricity_22l4554435_1100004717213_current_rate",
@@ -49,9 +45,10 @@ class NewEraCard extends HTMLElement {
     this._hass = hass;
     const c = this._config;
     const s = (id) => hass.states[id]?.state ?? "—";
+    const num = (id) => { const v = parseFloat(s(id)); return isNaN(v) ? 0 : v; };
     const n = (id, d=0) => { const v = parseFloat(s(id)); return isNaN(v) ? "—" : v.toFixed(d); };
     const p = (id) => { const v = parseFloat(s(id)); return isNaN(v) ? "—" : (v*100).toFixed(2); };
-    const soc = Math.max(0, Math.min(100, parseFloat(s(c.soc)) || 0));
+    const soc = Math.max(0, Math.min(100, num(c.soc)));
     const temp = hass.states[c.weather]?.attributes?.temperature;
     const onoff = (id) => s(id) === "on" ? "On" : s(id) === "off" ? "Off" : s(id);
     const key = c.view + "|" + Object.values(c).map((id) =>
@@ -59,148 +56,252 @@ class NewEraCard extends HTMLElement {
     if (key === this._last) return;
     this._last = key;
 
-    const css = `<style>
-      *{box-sizing:border-box;margin:0;font-family:-apple-system,system-ui,sans-serif}
-      .wrap{background:linear-gradient(160deg,#0b1622,#10263c 55%,#0a1a2a);color:#f4f8fc;
-        border-radius:20px;padding:18px;min-height:100%}
-      .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-      h1{font-size:19px}.sub{color:#9db8cc;font-size:12px;margin-top:3px}
-      .pill{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);
-        border-radius:999px;padding:6px 10px;font-size:12px;white-space:nowrap;color:#f4f8fc}
-      .hero{margin-top:16px;background:rgba(255,255,255,.07);
-        border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px}
-      .label{color:#9db8cc;font-size:11px;text-transform:uppercase;letter-spacing:1.2px}
-      .big{font-size:44px;font-weight:750;line-height:1.05;margin:4px 0}
-      .big span{font-size:20px;color:#9db8cc}
-      .bar{height:10px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin:10px 0 8px}
-      .fill{height:100%;background:linear-gradient(90deg,#37d99a,#8be04e);border-radius:99px;transition:width .6s}
-      .row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#cfe0ee;flex-wrap:wrap}
-      .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-      .card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);
-        border-radius:16px;padding:13px}
-      .val{font-size:24px;font-weight:700;margin:3px 0}
-      .note{font-size:12px;color:#9db8cc;line-height:1.45}
-      .amber{color:#ffbe55}.green{color:#4ade80}.blue{color:#62c7ff}.red{color:#ff7a7a}
-      .foot{margin-top:12px;font-size:12px;color:#9db8cc;line-height:1.5}
-      .list{margin-top:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);
-        border-radius:16px;padding:13px;font-size:13px;line-height:1.9;color:#cfe0ee}
-      .list b{color:#f4f8fc}
-      a{color:#62c7ff;text-decoration:none}
-    </style>`;
-    const head = (title, sub, pill) => `<div class="top"><div><h1>${title}</h1>
-      <div class="sub">${sub}</div></div><div class="pill">${pill}</div></div>`;
-    const tile = (label, val, note, cls="") => `<div class="card"><div class="label">${label}</div>
-      <div class="val ${cls}">${val}</div><div class="note">${note}</div></div>`;
-    const weatherSub = `${c.subtitle} · ${s(c.weather)} ${temp ?? "—"}°C`;
+    const now = new Date();
+    const greet = now.getHours() < 12 ? "Good morning" : now.getHours() < 18 ? "Good afternoon" : "Good evening";
+    const dateStr = now.toLocaleDateString("en-GB", { weekday:"long", day:"numeric", month:"long" });
+    const circ = 2 * Math.PI * 62;
+    const ring = (pct, big, small) => `
+      <div class="ringwrap"><svg viewBox="0 0 150 150" class="ring">
+        <defs><linearGradient id="g${Math.round(pct)}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#37d99a"/><stop offset="1" stop-color="#62c7ff"/>
+        </linearGradient></defs>
+        <circle cx="75" cy="75" r="62" class="ringbg"/>
+        <circle cx="75" cy="75" r="62" class="ringfg" stroke="url(#g${Math.round(pct)})"
+          stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - pct/100)}"/>
+      </svg><div class="ringc"><div class="ringbig">${big}</div><div class="ringsmall">${small}</div></div></div>`;
+    const icon = (path, cls) => `<span class="ic ${cls}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span>`;
+    const I = {
+      sun: icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', "amber"),
+      home: icon('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/>', "blue"),
+      bolt: icon('<path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/>', "green"),
+      plug: icon('<path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0V8z"/><path d="M12 17v5"/>', "violet"),
+      car: icon('<path d="M5 16 6.5 9.5A2 2 0 0 1 8.4 8h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M4 16h16v4h-2.5M4 20h2.5"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/>', "blue"),
+      pound: icon('<path d="M17 5.5A4.5 4.5 0 0 0 8.6 8L8 12H5.5M8 12h6M8 12l-.8 8H18"/>', "amber"),
+      mic: icon('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>', "violet"),
+      cog: icon('<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>', "blue"),
+      grid: icon('<path d="M9 22 12 2l3 20M6 12h12M7.5 17h9M10 7h4"/>', "violet"),
+    };
+    const tile = (ic, label, val, note, extra="") => `
+      <div class="card">${ic}<div class="label">${label}</div>
+      <div class="val">${val}</div><div class="note">${note}</div>${extra}</div>`;
+    const bar = (pct, cls="") => `<div class="bar"><div class="fill ${cls}" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div>`;
+    const views = [["overview","Overview"],["battery","Battery"],["octopus","Octopus"],
+      ["cars","Cars"],["voice","Voice"],["system","System"]];
+    const nav = `<nav>${views.map(([v,t]) =>
+      `<a href="/new-era-test/${v}" class="${c.view===v?"active":""}">${t}</a>`).join("")}</nav>`;
+    const head = (title, sub) => `
+      <header><div><div class="eyebrow">${c.subtitle} · ${dateStr}</div>
+      <h1>${title}</h1><div class="sub">${sub}</div></div>
+      <div class="chips"><span class="chip">${s(c.weather)} ${temp ?? "—"}°C</span>
+      <span class="chip live"><i></i>Barry</span></div></header>${nav}`;
+    const weatherSub = `${greet} — here's the house at a glance.`;
     let body = "";
 
     if (c.view === "battery") {
-      body = head("Battery", weatherSub, s(c.battery_status)) + `
-      <div class="hero"><div class="label">Battery · ${s(c.battery_status)}</div>
-        <div class="big">${n(c.soc)}% <span>${n(c.voltage,1)}V</span></div>
-        <div class="bar"><div class="fill" style="width:${soc}%"></div></div>
-        <div class="row"><span>${n(c.battery_power)}W</span><span>Floor tonight 50%</span>
-        <span>Discharge tonight: ${onoff(c.discharge_tonight)}</span></div></div>
+      body = head("Battery", "Voltage is the truth; percentage is the estimate.") + `
+      <section class="hero split"><div>${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
+        <div class="heroinfo"><div class="label">${s(c.battery_status)}</div>
+        <div class="big">${n(c.battery_power)}<span>W</span></div>
+        <div class="note">Negative means powering the house. Floor tonight 50% ·
+        discharge tonight ${onoff(c.discharge_tonight)} · running ${onoff(c.discharge_running)}</div>
+        ${bar(soc)}<div class="row"><span>Min SOC now ${n(c.min_soc)}%</span>
+        <span>Export worthwhile: ${s(c.worthwhile)==="on"?"Yes":"No"}</span></div></div></section>
       <div class="grid">
-        ${tile("Voltage", n(c.voltage,1)+"V", "Trust volts over % at extremes")}
-        ${tile("Power", n(c.battery_power)+"W", "Negative = discharging")}
-        ${tile("Solar", n(c.solar)+"W", "House "+n(c.home_load)+"W", "amber")}
-        ${tile("Grid", n(c.grid_net)+"W", "Import "+n(c.grid_import_power)+"W · Export "+n(c.grid_export_power)+"W", "blue")}
-        ${tile("Discharge running", onoff(c.discharge_running), "Min SOC now "+n(c.min_soc)+"%")}
-        ${tile("Export worthwhile", s(c.worthwhile)==="on"?"Yes":"No", "Export "+p(c.export_rate)+"p now")}
+        ${tile(I.sun,"Solar",n(c.solar)+"W","6.4kWp array")}
+        ${tile(I.home,"House",n(c.home_load)+"W","Grid "+n(c.grid_net)+"W")}
+        ${tile(I.grid,"Grid flow",n(c.grid_import_power)+"W in",n(c.grid_export_power)+"W out")}
+        ${tile(I.pound,"Export now",p(c.export_rate)+"p","Day bar "+n(c.evening_threshold,0)+"p · night "+n(c.overnight_threshold,0)+"p")}
       </div>
-      <div class="list"><b>Thresholds (read-only)</b><br>
-        Day export ≥ ${n(c.evening_threshold,2)}p · Night export ≥ ${n(c.overnight_threshold,1)}p<br>
-        Solar surplus ≥ ${n(c.solar_threshold,1)}p · Min volts ${n(c.min_volts,1)}V · Min SOC ${n(c.min_soc)}%</div>
-      <div class="foot">Night cycle 23:30–04:00, held 04:00–05:30. Nothing on this screen can change a setting.</div>`;
+      <section class="panel"><div class="label">Guard rails · read-only</div>
+        <div class="kv"><span>Day export bar</span><b>${n(c.evening_threshold,0)}p</b></div>
+        <div class="kv"><span>Night export bar</span><b>${n(c.overnight_threshold,0)}p</b></div>
+        <div class="kv"><span>Solar surplus bar</span><b>${n(c.solar_threshold,0)}p</b></div>
+        <div class="kv"><span>Minimum volts</span><b>${n(c.min_volts,1)}V</b></div>
+        <div class="kv"><span>Night cycle</span><b>23:30–04:00 · hold to 05:30</b></div></section>`;
     } else if (c.view === "octopus") {
       const worth = s(c.worthwhile) === "on";
-      body = head("Octopus", weatherSub, worth ? "Export: Yes" : "Export: No") + `
-      <div class="hero"><div class="label">Import now · Intelligent Octopus Go</div>
-        <div class="big">${p(c.import_rate)}p <span>next ${p(c.next_rate)}p</span></div>
-        <div class="row"><span>Today £${n(c.cost_today,2)}</span>
-        <span>Imported ${n(c.import_today,2)}kWh</span></div></div>
+      const imp = num(c.import_rate)*100, exp = num(c.export_rate)*100, nxt = num(c.next_rate)*100;
+      body = head("Octopus", "Intelligent Go in, Agile Outgoing out.") + `
+      <section class="hero split"><div class="heroinfo"><div class="label">Import now</div>
+        <div class="big">${p(c.import_rate)}<span>p/kWh</span></div>
+        <div class="note">Next slot ${p(c.next_rate)}p · today £${n(c.cost_today,2)} ·
+        imported ${n(c.import_today,2)}kWh</div>${bar(Math.min(100, imp*2.2))}</div>
+        <div class="verdict ${worth?"yes":"no"}"><div class="label">Export worthwhile</div>
+        <div class="verdictbig">${worth?"Yes":"Not yet"}</div>
+        <div class="note">Export ${p(c.export_rate)}p against the
+        ${n(c.evening_threshold,0)}p day / ${n(c.overnight_threshold,0)}p night bar</div></div></section>
       <div class="grid">
-        ${tile("Export now", p(c.export_rate)+"p", "Agile Outgoing", "blue")}
-        ${tile("Worthwhile", worth?"Yes":"No", worth?"Above threshold":"Below threshold", worth?"green":"amber")}
-        ${tile("Earned today", "£"+n(c.earnings_today,2), "Exported "+n(c.export_today,2)+"kWh", "green")}
-        ${tile("Cost today", "£"+n(c.cost_today,2), "Imported "+n(c.import_today,2)+"kWh")}
-        ${tile("Day threshold", n(c.evening_threshold,2)+"p", "Night "+n(c.overnight_threshold,1)+"p")}
-        ${tile("Intelligent", s(c.intelligent), "Zappi "+s(c.zappi_status))}
-      </div>
-      <div class="foot">Export only counts as worthwhile when it beats using the energy in the house.</div>`;
+        ${tile(I.plug,"Export now",p(c.export_rate)+"p","Agile Outgoing",bar(Math.min(100,exp*2.2),"bluefill"))}
+        ${tile(I.bolt,"Next import",p(c.next_rate)+"p","Half-hourly slots",bar(Math.min(100,nxt*2.2)))}
+        ${tile(I.pound,"Earned today","£"+n(c.earnings_today,2),"Exported "+n(c.export_today,2)+"kWh")}
+        ${tile(I.home,"Cost today","£"+n(c.cost_today,2),"Imported "+n(c.import_today,2)+"kWh")}
+        ${tile(I.car,"Intelligent",s(c.intelligent),"Zappi "+s(c.zappi_status))}
+        ${tile(I.sun,"Solar today",n(c.solar_today,2)+"kWh","Now "+n(c.solar)+"W")}
+      </div>`;
     } else if (c.view === "cars") {
-      const car = (name, level, range) => {
-        const v = Math.max(0, Math.min(100, parseFloat(s(level)) || 0));
-        return `<div class="hero"><div class="label">${name}</div>
-          <div class="big">${n(level)}% <span>${n(range)} miles</span></div>
-          <div class="bar"><div class="fill" style="width:${v}%"></div></div></div>`;
-      };
-      body = head("Cars", weatherSub, "Zappi · " + s(c.zappi_status)) +
+      const car = (name, level, range) => `
+        <section class="hero split"><div>${ring(num(level), n(level)+"%", n(range)+" miles")}</div>
+        <div class="heroinfo"><div class="label">Electric car</div><div class="big2">${name}</div>
+        <div class="note">${n(range)} miles of range ready.</div>${bar(num(level))}</div></section>`;
+      body = head("Cars", "Both charged, both ready when needed.") +
         car("Hyundai Ioniq 5", c.ioniq_level, c.ioniq_range) +
         car("Kia Niro EV", c.niro_level, c.niro_range) + `
       <div class="grid">
-        ${tile("Zappi", s(c.zappi_status), "Charging "+n(c.zappi_power)+"W", "blue")}
-        ${tile("Intelligent", s(c.intelligent), "Octopus smart charging")}
-      </div>
-      <div class="foot">Ranges in miles. Neither car is controlled from this screen.</div>`;
+        ${tile(I.plug,"Zappi charger",s(c.zappi_status),"Charging "+n(c.zappi_power)+"W")}
+        ${tile(I.bolt,"Intelligent Octopus",s(c.intelligent),"Smart charging state")}
+      </div>`;
     } else if (c.view === "voice") {
-      body = head("Voice", weatherSub, "Barry") + `
-      <div class="hero"><div class="label">Local AI assistant</div>
-        <div class="big">Barry</div>
-        <div class="row"><span>Qwen2.5 0.5B · llama.cpp · on the phone</span></div>
-        <div class="bar"><div class="fill" style="width:100%"></div></div>
-        <div class="row"><span>Test pending: deselect Device control, then ask a plain question</span></div></div>
+      body = head("Voice", "Talk to the house through Barry.") + `
+      <section class="hero voicehero"><div class="orb"></div>
+        <div class="label">Local AI assistant</div><div class="big2">Barry</div>
+        <div class="note centre">Qwen2.5 0.5B running on the phone itself — private, local, no cloud.
+        Test pending: deselect Device control, then ask a plain question.</div></section>
       <div class="grid">
-        ${tile("Ask", "Battery?", "“How full is the battery?”")}
-        ${tile("Ask", "Export?", "“What's the export price?”")}
-        ${tile("Ask", "Cars?", "“How charged are the cars?”")}
-        ${tile("Ask", "House?", "“How much is the house using?”")}
+        ${tile(I.mic,"Try asking","Battery?","“How full is the battery?”")}
+        ${tile(I.mic,"Try asking","Export?","“What's the export price?”")}
+        ${tile(I.mic,"Try asking","Cars?","“How charged are the cars?”")}
+        ${tile(I.mic,"Try asking","House?","“How much is the house using?”")}
       </div>
-      <div class="foot">Tap the Assist icon in Home Assistant to talk to Barry. No lights or media players are in HA yet, so voice is questions and energy for now.</div>`;
+      <section class="panel"><div class="note">Tap the Assist icon in Home Assistant to talk.
+      No lights or media players are in HA yet, so voice is questions and energy for now.</div></section>`;
     } else if (c.view === "system") {
-      const autos = [
-        ["Discharge floor schedule",1],["Morning report",1],["Night recharge",1],
-        ["Night stop recharge",1],["Start discharge",1],["Stop discharge",1]];
-      body = head("System", weatherSub, "HA Core 2026.12.2") + `
+      const autos = ["Discharge floor schedule","Morning report","Night recharge",
+        "Night stop recharge","Start discharge","Stop discharge"];
+      body = head("System", "The brain behind the house.") + `
       <div class="grid">
-        ${tile("Entities", "566", "6 automations · all on")}
-        ${tile("Backups", "Daily", "Keep 3 · cloud + local", "green")}
-        ${tile("Battery", n(c.soc)+"%", n(c.voltage,1)+"V · "+s(c.battery_status))}
-        ${tile("Repairs", "4", "2 updates pending · firmware held", "amber")}
+        ${tile(I.cog,"Home Assistant","2026.12.2","Core · Homedroid phone")}
+        ${tile(I.bolt,"Battery",n(c.soc)+"%",n(c.voltage,1)+"V · "+s(c.battery_status),bar(soc))}
+        ${tile(I.home,"Entities","566","6 automations · all on")}
+        ${tile(I.plug,"Backups","Daily","Keep 3 · cloud + local")}
       </div>
-      <div class="list"><b>Battery automations</b><br>` +
-        autos.map(([name,on]) => `${on ? "●" : "○"} ${name}`).join("<br>") + `
-      </div>
-      <div class="list"><b>Dashboards</b><br>
-        <a href="/my-parents-home">My Parents' Home</a> ·
-        <a href="/dashboard-battery">Home Energy</a> ·
+      <section class="panel"><div class="label">Battery automations</div>
+        <div class="autogrid">${autos.map(a=>`<span class="auto"><i></i>${a}</span>`).join("")}</div></section>
+      <section class="panel"><div class="label">Dashboards</div><div class="links">
+        <a href="/my-parents-home">My Parents' Home</a><a href="/dashboard-battery">Home Energy</a>
         <a href="/energy-test">Energy Test</a></div>
-      <div class="foot">Homedroid phone · cloud integrations only. Firmware update is not installed without approval.</div>`;
+        <div class="note" style="margin-top:10px">4 repairs · 2 updates pending · inverter firmware held until approved.</div></section>`;
     } else {
-      body = head(c.title, weatherSub, "Barry · Voice") + `
-      <div class="hero"><div class="label">Battery · ${s(c.battery_status)}</div>
-        <div class="big">${n(c.soc)}% <span>${n(c.voltage,1)}V</span></div>
-        <div class="bar"><div class="fill" style="width:${soc}%"></div></div>
-        <div class="row"><span>${n(c.battery_power)}W</span><span>Floor tonight 50%</span>
-        <span>Discharge tonight: ${onoff(c.discharge_tonight)}</span></div></div>
+      const flow = (ic, label, val, cls) => `<div class="node ${cls}">${ic}
+        <div class="nodeval">${val}</div><div class="nodelabel">${label}</div></div>`;
+      body = head(c.title, weatherSub) + `
+      <section class="hero split"><div>${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
+        <div class="heroinfo"><div class="label">Battery · ${s(c.battery_status)}</div>
+        <div class="big">${n(c.battery_power)}<span>W</span></div>
+        <div class="note">Floor tonight 50% · discharge tonight ${onoff(c.discharge_tonight)} ·
+        export worthwhile ${s(c.worthwhile)==="on"?"yes":"not yet"}</div>
+        ${bar(soc)}<div class="row"><span>Today £${n(c.cost_today,2)} in</span>
+        <span>£${n(c.earnings_today,2)} earned</span></div></div></section>
+      <section class="panel flowpanel"><div class="label">Power flow · live</div>
+        <div class="flow">${flow(I.sun,"Solar",n(c.solar)+"W","amber")}
+        <div class="wire"></div>${flow(I.home,"House",n(c.home_load)+"W","blue")}
+        <div class="wire"></div>${flow(I.bolt,"Battery",n(c.battery_power)+"W","green")}
+        <div class="wire"></div>${flow(I.grid,"Grid",n(c.grid_net)+"W","violet")}</div></section>
       <div class="grid">
-        ${tile("Solar", n(c.solar)+"W", "6.4kWp array", "amber")}
-        ${tile("House", n(c.home_load)+"W", "Grid "+n(c.grid_net)+"W")}
-        ${tile("Import now", p(c.import_rate)+"p",
-          `Next slot <span class="green">${p(c.next_rate)}p</span> · today £${n(c.cost_today,2)}`)}
-        ${tile("Export now", p(c.export_rate)+"p",
-          `Worthwhile: <b>${s(c.worthwhile)==="on"?"Yes":"No"}</b> · earned £${n(c.earnings_today,2)} today`, "blue")}
-        ${tile("Ioniq", n(c.ioniq_level)+"%", n(c.ioniq_range)+" miles")}
-        ${tile("Niro", n(c.niro_level)+"%", n(c.niro_range)+" miles")}
+        ${tile(I.plug,"Import now",p(c.import_rate)+"p","Next slot "+p(c.next_rate)+"p · today £"+n(c.cost_today,2))}
+        ${tile(I.pound,"Export now",p(c.export_rate)+"p","Earned £"+n(c.earnings_today,2)+" today")}
+        ${tile(I.car,"Ioniq 5",n(c.ioniq_level)+"%",n(c.ioniq_range)+" miles",bar(num(c.ioniq_level)))}
+        ${tile(I.car,"Niro EV",n(c.niro_level)+"%",n(c.niro_range)+" miles",bar(num(c.niro_level)))}
       </div>
-      <div class="foot">Today: imported ${n(c.import_today,2)}kWh · exported ${n(c.export_today,2)}kWh · solar ${n(c.solar_today,2)}kWh</div>`;
+      <section class="strip"><span>Imported <b>${n(c.import_today,2)}kWh</b></span>
+        <span>Exported <b>${n(c.export_today,2)}kWh</b></span>
+        <span>Solar <b>${n(c.solar_today,2)}kWh</b></span>
+        <span>Zappi <b>${s(c.zappi_status)}</b></span></section>`;
     }
-    this.shadowRoot.innerHTML = css + `<div class="wrap">${body}</div>`;
+
+    const css = `<style>
+      *{box-sizing:border-box;margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif}
+      .wrap{position:relative;overflow:hidden;color:#f4f8fc;border-radius:24px;padding:22px;
+        background:
+          radial-gradient(700px 380px at 12% -10%,rgba(55,217,154,.22),transparent 60%),
+          radial-gradient(760px 420px at 95% 0%,rgba(98,199,255,.20),transparent 60%),
+          radial-gradient(600px 500px at 50% 115%,rgba(139,92,246,.16),transparent 60%),
+          linear-gradient(160deg,#08111d,#0d2136 55%,#081826);min-height:100%}
+      .inner{max-width:1120px;margin:0 auto}
+      header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+      .eyebrow{color:#7fd8b2;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+      h1{font-size:34px;font-weight:800;letter-spacing:-.5px;margin:4px 0 2px}
+      .sub{color:#9db8cc;font-size:14px}
+      .chips{display:flex;gap:8px;flex-wrap:wrap}
+      .chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+        border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;backdrop-filter:blur(8px)}
+      .chip.live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#37d99a;
+        margin-right:7px;box-shadow:0 0 0 0 rgba(55,217,154,.6);animation:pulse 2s infinite}
+      @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(55,217,154,0)}100%{box-shadow:0 0 0 0 rgba(55,217,154,0)}}
+      nav{display:flex;gap:6px;margin:18px 0 4px;flex-wrap:wrap;background:rgba(255,255,255,.05);
+        border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:5px;width:fit-content;max-width:100%}
+      nav a{color:#b9cfdf;text-decoration:none;font-size:13.5px;font-weight:650;padding:8px 15px;border-radius:999px}
+      nav a.active{background:linear-gradient(135deg,#37d99a,#62c7ff);color:#06251a}
+      .hero,.panel,.card,.strip{background:linear-gradient(150deg,rgba(255,255,255,.10),rgba(255,255,255,.045));
+        border:1px solid rgba(255,255,255,.13);border-radius:22px;backdrop-filter:blur(14px);
+        box-shadow:0 18px 40px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12)}
+      .hero{margin-top:14px;padding:22px}
+      .split{display:grid;grid-template-columns:190px 1fr;gap:22px;align-items:center}
+      @media(max-width:640px){.split{grid-template-columns:1fr;justify-items:center;text-align:center}
+        .heroinfo{width:100%}h1{font-size:28px}.wrap{padding:16px}}
+      .ringwrap{position:relative;width:176px;height:176px}
+      .ring{width:176px;height:176px;transform:rotate(-90deg)}
+      .ringbg{fill:none;stroke:rgba(255,255,255,.10);stroke-width:11}
+      .ringfg{fill:none;stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+      .ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+      .ringbig{font-size:42px;font-weight:800;letter-spacing:-1px}
+      .ringsmall{color:#9db8cc;font-size:13px;font-weight:600}
+      .label{color:#8fb0c7;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.6px}
+      .big{font-size:52px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin:4px 0}
+      .big span{font-size:20px;color:#9db8cc;font-weight:650}
+      .big2{font-size:34px;font-weight:800;letter-spacing:-.5px;margin:4px 0}
+      .note{font-size:13px;color:#a9c2d6;line-height:1.55}
+      .centre{text-align:center;max-width:520px;margin:0 auto}
+      .bar{height:9px;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden;margin:12px 0 8px}
+      .fill{height:100%;background:linear-gradient(90deg,#37d99a,#8be04e);border-radius:99px;transition:width .7s ease}
+      .bluefill{background:linear-gradient(90deg,#62c7ff,#8b5cf6)}
+      .row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#cfe0ee;flex-wrap:wrap}
+      .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+      .card{padding:16px;position:relative}
+      .ic{display:inline-flex;width:38px;height:38px;border-radius:12px;align-items:center;justify-content:center;
+        margin-bottom:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+      .ic svg{width:21px;height:21px}
+      .ic.amber{color:#ffbe55}.ic.blue{color:#62c7ff}.ic.green{color:#4ade80}.ic.violet{color:#c4a7ff}
+      .val{font-size:27px;font-weight:780;letter-spacing:-.5px;margin:3px 0}
+      .panel{margin-top:12px;padding:18px}
+      .flowpanel{padding:18px}
+      .flow{display:flex;align-items:center;gap:4px;margin-top:14px}
+      .node{flex:0 0 auto;text-align:center;min-width:76px}
+      .node .ic{margin-bottom:6px}
+      .nodeval{font-size:19px;font-weight:780}
+      .nodelabel{color:#8fb0c7;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px}
+      .wire{flex:1;height:2px;border-radius:2px;margin-bottom:34px;
+        background:repeating-linear-gradient(90deg,rgba(127,216,178,.85) 0 7px,transparent 7px 14px);
+        animation:flowmove 1.1s linear infinite}
+      @keyframes flowmove{to{background-position:14px 0}}
+      @media(max-width:640px){.node{min-width:60px}.nodeval{font-size:16px}}
+      .strip{margin-top:12px;padding:14px 18px;display:flex;gap:18px;flex-wrap:wrap;
+        font-size:13px;color:#a9c2d6}.strip b{color:#f4f8fc}
+      .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);
+        font-size:14px;color:#cfe0ee}.kv:last-child{border-bottom:none}.kv b{color:#f4f8fc}
+      .verdict{border-radius:18px;padding:20px;background:rgba(255,255,255,.06);
+        border:1px solid rgba(255,255,255,.12);text-align:center}
+      .verdict.yes{border-color:rgba(55,217,154,.55);box-shadow:0 0 34px rgba(55,217,154,.18)}
+      .verdictbig{font-size:36px;font-weight:800;margin:6px 0}
+      .voicehero{text-align:center;padding:30px 22px}
+      .orb{width:118px;height:118px;margin:0 auto 16px;border-radius:50%;
+        background:conic-gradient(from 0deg,#37d99a,#62c7ff,#8b5cf6,#37d99a);
+        filter:saturate(1.15);animation:spin 7s linear infinite;
+        box-shadow:0 0 54px rgba(98,199,255,.38),inset 0 0 34px rgba(255,255,255,.35)}
+      @keyframes spin{to{transform:rotate(360deg)}}
+      .autogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-top:12px}
+      .auto{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);
+        border-radius:14px;padding:11px 13px;font-size:13.5px;font-weight:600;color:#e6f0f8}
+      .auto i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#37d99a;margin-right:9px}
+      .links{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+      .links a{color:#bfe3ff;text-decoration:none;font-weight:650;font-size:13.5px;
+        background:rgba(98,199,255,.12);border:1px solid rgba(98,199,255,.3);
+        padding:9px 14px;border-radius:999px}
+    </style>`;
+    this.shadowRoot.innerHTML = css + `<div class="wrap"><div class="inner">${body}</div></div>`;
   }
-  getCardSize() { return 12; }
+  getCardSize() { return 14; }
 }
 customElements.define("new-era-card", NewEraCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: "new-era-card", name: "New Era Card",
-  description: "Parents' energy views matching the approved mockup. Display-only." });
+  description: "Parents' energy views, premium UI. Display-only." });
