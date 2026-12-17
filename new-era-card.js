@@ -1,4 +1,4 @@
-// New Era Card v23 — premium custom Lovelace UI, video-style.
+// New Era Card v24 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -103,7 +103,7 @@ class NewEraCard extends HTMLElement {
 
     if (view === "battery") {
       body = head("Battery", "Voltage is the truth; percentage is the estimate.") + `
-      <section class="hero split"><div>${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
+      <section class="hero split herohouse"><img class="heroimg" src="https://stewykes-source.github.io/ha-new-era-card/house.jpg" alt=""><div class="heroring">${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
         <div class="heroinfo"><div class="label">${s(c.battery_status)}</div>
         <div class="big">${n(c.battery_power)}<span>W</span></div>
         <div class="note">Negative means powering the house. Floor tonight 50% ·
@@ -195,19 +195,13 @@ class NewEraCard extends HTMLElement {
       const battLabel = battW < -20 ? "Battery → house" : battW > 20 ? "Charging battery" : "Battery idle";
       const gridLabel = gridW < -20 ? "Exporting to grid" : gridW > 20 ? "Importing from grid" : "Grid idle";
       body = head(c.title, weatherSub) + `
-      <section class="hero split"><div>${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
+      <section class="hero split herohouse"><img class="heroimg" src="https://stewykes-source.github.io/ha-new-era-card/house.jpg" alt=""><div class="heroring">${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
         <div class="heroinfo"><div class="label">Battery · ${s(c.battery_status)}</div>
         <div class="big">${n(c.battery_power)}<span>W</span></div>
         <div class="note statusline">${num(c.battery_power)<0?"Battery is covering the house":num(c.battery_power)>0?"Battery is charging":"House is running on solar/grid"} · export ${s(c.worthwhile)==="on"?"worthwhile now":"not worthwhile yet"} · cars ready at ${n(c.ioniq_level)}% / ${n(c.niro_level)}%</div><div class="note">Overnight floor 50% · discharge tonight ${onoff(c.discharge_tonight)}${(()=>{const w=num(c.battery_power); if(Math.abs(w)<20) return ""; const kwh=(w<0?soc:100-soc)/100*3.2256; const h=kwh*1000/Math.abs(w); if(h>8) return w<0?" · sipping power":" · trickle charging"; return " · ~"+(h<1?Math.round(h*60)+" min":h.toFixed(1)+" hrs")+(w<0?" of battery left":" to full");})()}</div><div class="spark" data-spark></div>
         ${bar(soc)}<div class="row"><span>Today £${n(c.cost_today,2)} in</span>
         <span>£${n(c.earnings_today,2)} earned</span></div></div></section>
       <section class="panel flowpanel"><div class="label">Power flow · live</div>
-        <div class="housepanel"><img src="https://stewykes-source.github.io/ha-new-era-card/house.jpg" alt="">
-          <span class="callout co-solar">Solar <b>${n(c.solar)}W</b></span>
-          <span class="callout co-house">House <b>${n(c.home_load)}W</b></span>
-          <span class="callout co-batt">Battery <b>${n(c.soc)}%</b></span>
-          <span class="callout co-grid">${gridLabel} <b>${Math.abs(Math.round(gridW))}W</b></span>
-        </div>
         <div class="flow">${flow(I.sun,"Solar",n(c.solar)+"W","amber"+(solarW>20?"":" dim"))}
         ${wire(solarWire)}${flow(I.home,"House",n(c.home_load)+"W","blue")}
         ${wire(battWire)}${flow(I.bolt,battLabel,Math.abs(Math.round(battW))+"W","green"+(Math.abs(battW)>20?"":" dim"))}
@@ -496,6 +490,17 @@ class NewEraCard extends HTMLElement {
       .co-solar{top:12px;right:12px}.co-house{top:12px;left:12px}
       .co-batt{bottom:12px;left:12px}.co-grid{bottom:12px;right:12px}
       @media(min-width:1020px){.housepanel img{height:250px}}
+    
+      .herohouse{position:relative;overflow:hidden;min-height:340px}
+      .heroimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+      .herohouse:before{content:"";position:absolute;inset:0;z-index:1;
+        background:linear-gradient(90deg,rgba(7,10,15,.88) 0%,rgba(7,10,15,.62) 46%,rgba(7,10,15,.08) 78%),
+        linear-gradient(0deg,rgba(7,10,15,.72),transparent 55%)}
+      .herohouse>*{position:relative;z-index:2}
+      .herohouse .heroring{background:rgba(8,13,20,.55);border:1px solid rgba(45,212,191,.35);
+        border-radius:50%;backdrop-filter:blur(10px);padding:6px}
+      .herohouse .big{font-size:64px}
+      @media(min-width:1020px){.herohouse{min-height:420px}.housepanel img{height:170px}}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
