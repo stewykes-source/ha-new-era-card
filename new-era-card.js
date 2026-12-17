@@ -1,4 +1,4 @@
-// New Era Card v15 — premium custom Lovelace UI, video-style.
+// New Era Card v16 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -44,6 +44,8 @@ class NewEraCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     const c = this._config;
+    if (!this._view) this._view = c.view || "overview";
+    const view = this._view;
     const s = (id) => hass.states[id]?.state ?? "—";
     const num = (id) => { const v = parseFloat(s(id)); return isNaN(v) ? 0 : v; };
     const n = (id, d=0) => { const v = parseFloat(s(id)); return isNaN(v) ? "—" : v.toFixed(d); };
@@ -51,7 +53,7 @@ class NewEraCard extends HTMLElement {
     const soc = Math.max(0, Math.min(100, num(c.soc)));
     const temp = hass.states[c.weather]?.attributes?.temperature;
     const onoff = (id) => s(id) === "on" ? "On" : s(id) === "off" ? "Off" : s(id);
-    const key = c.view + "|" + Object.values(c).map((id) =>
+    const key = view + "|" + Object.values(c).map((id) =>
       typeof id === "string" && hass.states[id] ? hass.states[id].state : "").join("|");
     if (key === this._last) return;
     this._last = key;
@@ -89,7 +91,7 @@ class NewEraCard extends HTMLElement {
       ["cars","Cars"],["voice","Voice"],["system","System"]];
     const kioskQ = /[?&]kiosk\b/.test(window.location.search) ? "?kiosk" : "";
     const nav = `<nav>${views.map(([v,t]) =>
-      `<a href="/new-era-test/${v}${kioskQ}" class="${c.view===v?"active":""}">${t}</a>`).join("")}</nav>`;
+      `<a href="/new-era-test/${v}${kioskQ}" data-view="${v}" class="${view===v?"active":""}">${t}</a>`).join("")}</nav>`;
     const head = (title, sub) => `
       <header><div><div class="eyebrow">${c.subtitle} · ${dateStr}</div>
       <h1>${title}</h1><div class="sub">${sub}</div></div>
@@ -98,7 +100,7 @@ class NewEraCard extends HTMLElement {
     const weatherSub = `${greet} — here's the house at a glance.`;
     let body = "";
 
-    if (c.view === "battery") {
+    if (view === "battery") {
       body = head("Battery", "Voltage is the truth; percentage is the estimate.") + `
       <section class="hero split"><div>${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
         <div class="heroinfo"><div class="label">${s(c.battery_status)}</div>
@@ -119,7 +121,7 @@ class NewEraCard extends HTMLElement {
         <div class="kv"><span>Solar surplus bar</span><b>${n(c.solar_threshold,0)}p</b></div>
         <div class="kv"><span>Minimum volts</span><b>${n(c.min_volts,1)}V</b></div>
         <div class="kv"><span>Night cycle</span><b>23:30–04:00 · hold to 05:30</b></div></section>`;
-    } else if (c.view === "octopus") {
+    } else if (view === "octopus") {
       const worth = s(c.worthwhile) === "on";
       const imp = num(c.import_rate)*100, exp = num(c.export_rate)*100, nxt = num(c.next_rate)*100;
       body = head("Octopus", "Intelligent Go in, Agile Outgoing out.") + `
@@ -139,7 +141,7 @@ class NewEraCard extends HTMLElement {
         ${tile(I.car,"Intelligent",s(c.intelligent).replaceAll("_"," ").toLowerCase().replace(/^./,ch=>ch.toUpperCase()),"Zappi "+s(c.zappi_status))}
         ${tile(I.sun,"Solar today",n(c.solar_today,2)+"kWh","Now "+n(c.solar)+"W")}
       </div>`;
-    } else if (c.view === "cars") {
+    } else if (view === "cars") {
       const car = (name, level, range) => `
         <section class="hero split"><div>${ring(num(level), n(level)+"%", n(range)+" miles")}</div>
         <div class="heroinfo"><div class="label">Electric car</div><div class="big2">${name}</div>
@@ -151,7 +153,7 @@ class NewEraCard extends HTMLElement {
         ${tile(I.plug,"Zappi charger",s(c.zappi_status),"Charging "+n(c.zappi_power)+"W")}
         ${tile(I.bolt,"Intelligent Octopus",s(c.intelligent).replaceAll("_"," ").toLowerCase().replace(/^./,ch=>ch.toUpperCase()),"Smart charging state")}
       </div>`;
-    } else if (c.view === "voice") {
+    } else if (view === "voice") {
       body = head("Voice", "Talk to the house through Barry.") + `
       <section class="hero voicehero"><div class="orb"></div>
         <div class="label">Local AI assistant</div><div class="big2">Barry</div>
@@ -165,7 +167,7 @@ class NewEraCard extends HTMLElement {
       </div>
       <section class="panel"><div class="note">Tap the Assist icon in Home Assistant to talk.
       No lights or media players are in HA yet, so voice is questions and energy for now.</div></section>`;
-    } else if (c.view === "system") {
+    } else if (view === "system") {
       const autos = ["Discharge floor schedule","Morning report","Night recharge",
         "Night stop recharge","Start discharge","Stop discharge"];
       body = head("System", "The brain behind the house.") + `
@@ -195,7 +197,7 @@ class NewEraCard extends HTMLElement {
       <section class="hero split"><div>${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
         <div class="heroinfo"><div class="label">Battery · ${s(c.battery_status)}</div>
         <div class="big">${n(c.battery_power)}<span>W</span></div>
-        <div class="note statusline">${num(c.battery_power)<0?"Battery is covering the house":num(c.battery_power)>0?"Battery is charging":"House is running on solar/grid"} · export ${s(c.worthwhile)==="on"?"worthwhile now":"not worthwhile yet"} · cars ready at ${n(c.ioniq_level)}% / ${n(c.niro_level)}%</div><div class="note">Overnight floor 50% · discharge tonight ${onoff(c.discharge_tonight)}</div><div class="spark" data-spark></div>
+        <div class="note statusline">${num(c.battery_power)<0?"Battery is covering the house":num(c.battery_power)>0?"Battery is charging":"House is running on solar/grid"} · export ${s(c.worthwhile)==="on"?"worthwhile now":"not worthwhile yet"} · cars ready at ${n(c.ioniq_level)}% / ${n(c.niro_level)}%</div><div class="note">Overnight floor 50% · discharge tonight ${onoff(c.discharge_tonight)}${(()=>{const w=num(c.battery_power); if(Math.abs(w)<20) return ""; const kwh=(w<0?soc:100-soc)/100*3.2256; const h=kwh*1000/Math.abs(w); return " · ~"+(h<1?Math.round(h*60)+" min":h.toFixed(1)+" hrs")+(w<0?" of battery left":" to full");})()}</div><div class="spark" data-spark></div>
         ${bar(soc)}<div class="row"><span>Today £${n(c.cost_today,2)} in</span>
         <span>£${n(c.earnings_today,2)} earned</span></div></div></section>
       <section class="panel flowpanel"><div class="label">Power flow · live</div>
@@ -411,8 +413,34 @@ class NewEraCard extends HTMLElement {
         .inner:has(.flowpanel)>.grid{grid-column:3;grid-row:3}
         .inner:has(.flowpanel)>.strip{grid-column:2/-1}
       }
+    
+      .inner{transition:opacity .17s ease,transform .17s ease}
+      .inner.leaving{opacity:0;transform:translateX(-16px) scale(.995)}
+      @media(min-width:1020px){
+        .inner:has(.flowpanel){min-height:calc(100dvh - 52px);grid-template-rows:auto 1fr auto auto}
+        .inner:has(.flowpanel)>.hero{align-items:center}
+        .inner:has(.flowpanel) .ringwrap,.inner:has(.flowpanel) .ring{width:196px;height:196px}
+        .inner:has(.flowpanel) .sparkline{height:72px}
+        .inner:has(.flowpanel)>.grid .card{display:flex;flex-direction:column;justify-content:center}
+        .inner:has(.flowpanel)>.flowpanel{display:flex;flex-direction:column;justify-content:center}
+      }
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap"><div class="inner">${body}</div></div>`;
+    this.shadowRoot.querySelectorAll("nav a[data-view]").forEach(a => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        const v = a.getAttribute("data-view");
+        if (v === this._view) return;
+        const inner = this.shadowRoot.querySelector(".inner");
+        if (inner) inner.classList.add("leaving");
+        setTimeout(() => {
+          this._view = v; this._last = "";
+          try { history.pushState(null, "", "/new-era-test/" + v + (/[?&]kiosk\b/.test(window.location.search) ? "?kiosk" : "")); } catch(_){}
+          this.hass = this._hass;
+          window.scrollTo(0,0);
+        }, 170);
+      });
+    });
     const sparkEl = this.shadowRoot.querySelector("[data-spark]");
     if (sparkEl && hass.callApi) {
       const draw = (pts) => { if (!pts || pts.length < 2) return;
