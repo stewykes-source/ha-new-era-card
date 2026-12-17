@@ -1,4 +1,4 @@
-// New Era Card v19 — premium custom Lovelace UI, video-style.
+// New Era Card v20 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -451,6 +451,27 @@ class NewEraCard extends HTMLElement {
       .ringfg{transition:stroke-dashoffset 1.2s cubic-bezier(.22,1,.36,1)}
       .clock{font-variant-numeric:tabular-nums;min-width:74px;text-align:center}
       @media(min-width:1020px){.strip{font-size:15px;padding:16px 20px}.tilevalue{font-size:30px}}
+    
+      .inner.leaving-back{opacity:0;transform:translateX(16px) scale(.995)}
+      .wrap:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+        background-image:radial-gradient(1.5px 1.5px at 12% 22%,rgba(255,255,255,.5),transparent 60%),
+        radial-gradient(1px 1px at 78% 14%,rgba(255,255,255,.45),transparent 60%),
+        radial-gradient(1.5px 1.5px at 64% 78%,rgba(160,220,255,.4),transparent 60%),
+        radial-gradient(1px 1px at 30% 86%,rgba(255,255,255,.35),transparent 60%),
+        radial-gradient(1.5px 1.5px at 90% 58%,rgba(127,216,178,.4),transparent 60%);
+        animation:twinkle 5s ease-in-out infinite alternate}
+      @keyframes twinkle{from{opacity:.28}to{opacity:.6}}
+      h1{background:linear-gradient(92deg,#fff 20%,#a7f3d0 55%,#7dd3fc);-webkit-background-clip:text;
+        background-clip:text;color:transparent}
+      @media(min-width:1020px){
+        nav{position:relative;padding-bottom:64px}
+        nav:after{content:"Barry · local AI\A Rainworth";white-space:pre;position:absolute;left:14px;bottom:14px;
+          font-size:11px;line-height:1.5;color:#8fa8c8;letter-spacing:.4px}
+        .inner{min-height:calc(100dvh - 52px)}
+        .hero{padding:30px}
+      }
+      .card,.flowpanel,.hero,.strip{backdrop-filter:blur(22px) saturate(1.35)}
+      .tilevalue,.herovalue,.ringbig{text-shadow:0 0 26px rgba(98,199,255,.28)}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
@@ -477,7 +498,8 @@ class NewEraCard extends HTMLElement {
         const v = a.getAttribute("data-view");
         if (v === this._view) return;
         const inner = this.shadowRoot.querySelector(".inner");
-        if (inner) inner.classList.add("leaving");
+        if (inner) { const order=["overview","battery","octopus","cars","voice","system"];
+          inner.classList.add(order.indexOf(v)>order.indexOf(this._view)?"leaving":"leaving-back"); }
         setTimeout(() => {
           this._view = v; this._last = "";
           try { history.pushState(null, "", "/new-era-test/" + v + (/[?&]kiosk\b/.test(window.location.search) ? "?kiosk" : "")); } catch(_){}
