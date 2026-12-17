@@ -1,4 +1,4 @@
-// New Era Card v7 — premium custom Lovelace UI, video-style.
+// New Era Card v8 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -316,6 +316,23 @@ class NewEraCard extends HTMLElement {
         h1{font-size:40px}.big{font-size:60px}
       }
       @media(max-width:640px){.wrap{padding:16px}nav{overflow-x:auto;flex-wrap:nowrap;max-width:100%}nav a{white-space:nowrap}}
+    
+      /* iPad landscape: fit Overview on one screen */
+      @media(min-width:900px) and (max-height:950px){
+        .wrap{padding:18px 22px}
+        h1{font-size:32px}.sub{font-size:13px}
+        .hero{margin-top:10px;padding:16px 20px}
+        .ringwrap,.ring{width:138px;height:138px}
+        .ringbig{font-size:34px}
+        .big{font-size:42px}
+        .sparkline{height:40px}
+        .panel{margin-top:9px;padding:13px 18px}
+        .flow{margin-top:8px}.wire{margin-bottom:28px}
+        .grid{grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:9px;margin-top:9px}
+        .card{padding:12px 14px}.ic{width:32px;height:32px;margin-bottom:6px}
+        .val{font-size:23px}.strip{margin-top:9px;padding:10px 16px}
+        nav{top:104px}
+      }
         </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap"><div class="inner">${body}</div></div>`;
     const sparkEl = this.shadowRoot.querySelector("[data-spark]");
