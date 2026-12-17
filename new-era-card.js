@@ -1,4 +1,4 @@
-// New Era Card v13 — premium custom Lovelace UI, video-style.
+// New Era Card v14 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -395,6 +395,12 @@ class NewEraCard extends HTMLElement {
         .inner:has(.flowpanel) .nodelabel{font-size:9.5px;letter-spacing:.8px}
         .inner:has(.flowpanel) .nodeval{font-size:16px}
       }
+    
+      @media(min-width:1020px){
+        .inner:has(.flowpanel){padding-left:204px}
+        .inner:has(.flowpanel)>.hero{grid-column:1}
+        .inner:has(.flowpanel)>nav{left:0;width:176px}
+      }
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap"><div class="inner">${body}</div></div>`;
     const sparkEl = this.shadowRoot.querySelector("[data-spark]");
@@ -404,7 +410,7 @@ class NewEraCard extends HTMLElement {
         const range = Math.max(1, hi - lo);
         const points = pts.map((v,i) => `${(i/(pts.length-1)*560).toFixed(1)},${(54 - (v[1]-lo)/range*46).toFixed(1)}`).join(" ");
         const last = points.split(" ").pop().split(",");
-        sparkEl.innerHTML = `<div class="label" style="margin:10px 0 4px;display:flex;justify-content:space-between"><span>Battery · last 24 hours</span><span style="letter-spacing:0;text-transform:none">low ${Math.round(lo)}% · high ${Math.round(hi)}%</span></div>
+        sparkEl.innerHTML = `<div class="label" style="margin:10px 0 4px;display:flex;justify-content:space-between"><span>Battery · last 24 hours</span></div>
           <svg viewBox="0 0 560 60" preserveAspectRatio="none" class="sparkline">
           <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#37d99a" stop-opacity=".45"/><stop offset="1" stop-color="#37d99a" stop-opacity="0"/></linearGradient></defs>
           <polygon points="0,60 ${points} 560,60" fill="url(#sg)"/>
