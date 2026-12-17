@@ -1,4 +1,4 @@
-// New Era Card v37 — premium custom Lovelace UI, video-style.
+// New Era Card v38 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -18,6 +18,8 @@ class NewEraCard extends HTMLElement {
       solar_threshold: "input_number.solar_surplus_export_threshold_p",
       min_volts: "input_number.min_volts",
       solar: "sensor.lxp_3_6k_3012050169_pv_total_power",
+      pv1: "sensor.lxp_3_6k_3012050169_pv1_power",
+      pv2: "sensor.lxp_3_6k_3012050169_pv2_power",
       home_load: "sensor.home_load", grid_net: "sensor.grid_net",
       grid_import_power: "sensor.lxp_3_6k_3012050169_grid_import_power",
       grid_export_power: "sensor.lxp_3_6k_3012050169_grid_export_power",
@@ -104,16 +106,24 @@ class NewEraCard extends HTMLElement {
     let body = "";
 
     if (view === "solar") {
-      body = head("Solar", "6.4kWp across 16 panels on the roof.") + `
-      <div class="battlayout">
-        <div class="panelunit"><div class="panelgrid">${"<i></i>".repeat(24)}</div>
-          <div class="panel-in"><div class="battpct">${n(c.solar)}<span class="unitw">W</span></div>
-          <div class="battstat">${solarW>20?"Generating now":"Not generating"}</div></div>
+      const pv1=num(c.pv1), pv2=num(c.pv2), tot=Math.max(1,pv1+pv2);
+      const roof=(name,sub,count,cols,w)=>`
+        <div class="roof"><div class="roofhead"><span>${name}</span><b>${Math.round(w)}W</b></div>
+        <div class="roofsub">${sub} · ${count} panels · ${count?Math.round(w/count):0}W per panel</div>
+        <div class="roofgrid" style="grid-template-columns:repeat(${cols},1fr)">${"<i></i>".repeat(count)}</div></div>`;
+      body = head("Solar", "Front roof 10 panels · back roof 6 panels · 6.4kWp total.") + `
+      <div class="solarlayout">
+        <div class="roofs">
+          ${roof("Front of house","PV1",10,5,pv1)}
+          ${roof("Back of house","PV2",6,3,pv2)}
         </div>
         <div class="battinfo">
-          <div class="label">Generated today</div>
-          <div class="big">${n(c.solar_today,2)}<span>kWh</span></div>
+          <div class="label">Generating now</div>
+          <div class="big">${n(c.solar)}<span>W</span></div>
+          <div class="splitbar"><i style="width:${pv1/tot*100}%"></i></div>
+          <div class="row"><span>Front ${Math.round(pv1/tot*100)}%</span><span>Back ${Math.round(pv2/tot*100)}%</span></div>
           <div class="battrows">
+            <div class="kv"><span>Generated today</span><b>${n(c.solar_today,2)} kWh</b></div>
             <div class="kv"><span>House using</span><b>${n(c.home_load)}W</b></div>
             <div class="kv"><span>Battery</span><b>${n(c.soc)}% · ${battW>20?Math.round(battW)+"W charging":battW<-20?Math.abs(Math.round(battW))+"W to house":"idle"}</b></div>
             <div class="kv"><span>Grid</span><b>${gridLabel} ${Math.abs(Math.round(gridW))}W</b></div>
@@ -676,6 +686,21 @@ class NewEraCard extends HTMLElement {
       .panel-in{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;
         align-items:center;justify-content:center;gap:10px}
       .unitw{font-size:40px;font-weight:700}
+    
+      .solarlayout{display:grid;grid-template-columns:480px 1fr;gap:44px;align-items:center;margin-top:24px}
+      @media(max-width:900px){.solarlayout{grid-template-columns:1fr}}
+      .roofs{display:flex;flex-direction:column;gap:18px}
+      .roof{border-radius:28px;padding:22px 24px;background:linear-gradient(160deg,#16263e,#0a1424);
+        border:1px solid rgba(251,191,36,.4);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+      .roofhead{display:flex;justify-content:space-between;align-items:baseline}
+      .roofhead span{font-size:19px;font-weight:750}
+      .roofhead b{font-size:38px;font-weight:800;letter-spacing:-.03em}
+      .roofsub{color:#9fb3c8;font-size:13.5px;margin:2px 0 14px}
+      .roofgrid{display:grid;gap:8px}
+      .roofgrid i{height:52px;border-radius:9px;background:linear-gradient(150deg,#2b5588,#12263f);
+        border:1px solid rgba(147,197,253,.4)}
+      .splitbar{height:12px;border-radius:99px;background:rgba(251,191,36,.35);overflow:hidden;margin:16px 0 10px}
+      .splitbar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:99px}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
