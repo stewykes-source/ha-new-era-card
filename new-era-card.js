@@ -1,4 +1,4 @@
-// New Era Card v10 — premium custom Lovelace UI, video-style.
+// New Era Card v11 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -184,6 +184,13 @@ class NewEraCard extends HTMLElement {
     } else {
       const flow = (ic, label, val, cls) => `<div class="node ${cls}">${ic}
         <div class="nodeval">${val}</div><div class="nodelabel">${label}</div></div>`;
+      const solarW = num(c.solar), battW = num(c.battery_power), gridW = num(c.grid_net);
+      const wire = (dir) => `<div class="wire ${dir}"></div>`;
+      const solarWire = solarW > 20 ? "fwd" : "idle";
+      const battWire = battW < -20 ? "rev" : battW > 20 ? "fwd" : "idle";
+      const gridWire = gridW < -20 ? "fwd" : gridW > 20 ? "rev" : "idle";
+      const battLabel = battW < -20 ? "Battery → house" : battW > 20 ? "Charging battery" : "Battery idle";
+      const gridLabel = gridW < -20 ? "Exporting to grid" : gridW > 20 ? "Importing from grid" : "Grid idle";
       body = head(c.title, weatherSub) + `
       <section class="hero split"><div>${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
         <div class="heroinfo"><div class="label">Battery · ${s(c.battery_status)}</div>
@@ -192,10 +199,10 @@ class NewEraCard extends HTMLElement {
         ${bar(soc)}<div class="row"><span>Today £${n(c.cost_today,2)} in</span>
         <span>£${n(c.earnings_today,2)} earned</span></div></div></section>
       <section class="panel flowpanel"><div class="label">Power flow · live</div>
-        <div class="flow">${flow(I.sun,"Solar",n(c.solar)+"W","amber")}
-        <div class="wire"></div>${flow(I.home,"House",n(c.home_load)+"W","blue")}
-        <div class="wire"></div>${flow(I.bolt,"Battery",n(c.battery_power)+"W","green")}
-        <div class="wire"></div>${flow(I.grid,"Grid",n(c.grid_net)+"W","violet")}</div></section>
+        <div class="flow">${flow(I.sun,"Solar",n(c.solar)+"W","amber"+(solarW>20?"":" dim"))}
+        ${wire(solarWire)}${flow(I.home,"House",n(c.home_load)+"W","blue")}
+        ${wire(battWire)}${flow(I.bolt,battLabel,Math.abs(Math.round(battW))+"W","green"+(Math.abs(battW)>20?"":" dim"))}
+        ${wire(gridWire)}${flow(I.grid,gridLabel,Math.abs(Math.round(gridW))+"W","violet"+(Math.abs(gridW)>20?"":" dim"))}</div></section>
       <div class="grid">
         ${tile(I.plug,"Import now",p(c.import_rate)+"p","Next slot "+p(c.next_rate)+"p · today £"+n(c.cost_today,2))}
         ${tile(I.pound,"Export now",p(c.export_rate)+"p","Earned £"+n(c.earnings_today,2)+" today")}
@@ -363,6 +370,10 @@ class NewEraCard extends HTMLElement {
       @keyframes flowdash{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
       .chip{backdrop-filter:blur(10px)}
       .label{opacity:.85}
+    
+      .wire.idle{opacity:.25}.wire.idle:after{display:none}
+      .wire.rev:after{animation-direction:reverse}
+      .node.dim{opacity:.45}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap"><div class="inner">${body}</div></div>`;
     const sparkEl = this.shadowRoot.querySelector("[data-spark]");
