@@ -1,4 +1,4 @@
-// New Era Card v25 — premium custom Lovelace UI, video-style.
+// New Era Card v26 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -504,6 +504,15 @@ class NewEraCard extends HTMLElement {
     
       .herohouse>.heroimg{position:absolute!important;inset:0;z-index:0}
       .herohouse>.heroring,.herohouse>.heroinfo{position:relative;z-index:3}
+    
+      .wrap[data-view="overview"]{background:
+        linear-gradient(180deg,rgba(5,8,13,.62),rgba(5,8,13,.38) 34%,rgba(5,8,13,.78) 82%),
+        url("https://stewykes-source.github.io/ha-new-era-card/house.jpg") center 38%/cover no-repeat!important}
+      .wrap[data-view="overview"] .herohouse{background:transparent;border-color:rgba(255,255,255,.14)}
+      .wrap[data-view="overview"] .heroimg{opacity:.0}
+      .wrap[data-view="overview"] .card,.wrap[data-view="overview"] .flowpanel,
+      .wrap[data-view="overview"] .strip{background:rgba(8,13,20,.62);backdrop-filter:blur(18px) saturate(1.3)}
+      .wrap[data-view="overview"] nav{background:rgba(8,13,20,.55);backdrop-filter:blur(18px);border-radius:20px;padding:10px}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
