@@ -1,4 +1,4 @@
-// New Era Card v47 — premium custom Lovelace UI, video-style.
+// New Era Card v48 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only except Barry tap-to-talk (hass-action assist). No service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -47,6 +47,10 @@ class NewEraCard extends HTMLElement {
       import_today: "sensor.lxp_3_6k_3012050169_grid_import",
       export_today: "sensor.lxp_3_6k_3012050169_grid_export",
       solar_today: "sensor.wykes_residence_myenergi_wykes_residence_generated_today",
+      fam_vicki: "device_tracker.life360_vicki_wykes", fam_vicki_batt: "sensor.life360_vicki_wykes_battery_level",
+      fam_steven: "device_tracker.life360_steven_wykes", fam_steven_batt: "sensor.life360_steven_wykes_battery_level",
+      fam_chloe: "device_tracker.life360_chloe_cox", fam_chloe_batt: "sensor.life360_chloe_cox_battery_level",
+      fam_steph: "device_tracker.life360_steph_wolfson", fam_steph_batt: "sensor.life360_steph_wolfson_battery_level",
     }, config || {});
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this._last = "";
@@ -295,6 +299,11 @@ class NewEraCard extends HTMLElement {
         <a class="pin pin-money" href="/new-era-test/octopus${kioskQ}" data-view="octopus">${I.pound}<span>Import ${p(c.import_rate)}p<b>Today £${n(c.cost_today,2)} · earned £${n(c.earnings_today,2)}</b></span></a>
         <a class="pin pin-system" href="/new-era-test/system${kioskQ}" data-view="system">${I.cog}<span>System<b>6 automations</b></span></a>
         <a class="pin pin-voice" href="/new-era-test/voice${kioskQ}" data-view="voice">${I.mic}<span>Barry<b>Talk to the house</b></span></a>
+        <div class="family" aria-label="Who is at the house">
+          ${[["Vicki","V",c.fam_vicki,c.fam_vicki_batt,"#37d99a"],["Steven","S",c.fam_steven,c.fam_steven_batt,"#62c7ff"],["Chloe","C",c.fam_chloe,c.fam_chloe_batt,"#f472b6"],["Steph","St",c.fam_steph,c.fam_steph_batt,"#fbbf24"]].map(([name,ini,tr,bt,col])=>{
+            const home=s(tr)==="home"; const zone=s(tr)==="not_home"?"Away":s(tr)==="home"?"At home":s(tr);
+            return `<div class="person ${home?"home":"away"}" style="--pc:${col}"><div class="avatar">${ini}${home?'<i class="homedot"></i>':''}</div><div class="pname">${name}</div><div class="pzone">${zone} · ${n(bt)}%</div></div>`}).join("")}
+        </div>
         <div class="dock">
           <span>Imported <b>${n(c.import_today,2)}kWh</b></span>
           <span>Exported <b>${n(c.export_today,2)}kWh</b></span>
@@ -641,6 +650,22 @@ class NewEraCard extends HTMLElement {
         border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:12px 24px;
         font-size:13px;color:#c7d6e2;backdrop-filter:blur(14px)}
       .dock b{color:#fff}
+      .family{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:6;display:flex;gap:18px;
+        padding:12px 20px 10px;border-radius:26px;background:rgba(6,14,24,.55);border:1px solid rgba(255,255,255,.14);
+        backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+      .person{text-align:center;width:72px;transition:all .5s}
+      .avatar{position:relative;width:52px;height:52px;margin:0 auto;border-radius:50%;display:grid;place-items:center;
+        font-size:19px;font-weight:800;color:#fff;background:linear-gradient(145deg,var(--pc),rgba(10,20,35,.9));
+        border:2px solid rgba(255,255,255,.35)}
+      .person.home .avatar{border-color:var(--pc);box-shadow:0 0 0 4px color-mix(in srgb,var(--pc) 25%,transparent),0 0 26px var(--pc);animation:homepulse 2.4s infinite}
+      @keyframes homepulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--pc) 12%,transparent),0 0 34px var(--pc)}}
+      .person.away{opacity:.42;filter:grayscale(.75)}
+      .homedot{position:absolute;right:-1px;bottom:-1px;width:15px;height:15px;border-radius:50%;background:#37d99a;border:3px solid #081826}
+      .pname{margin-top:6px;font-size:13px;font-weight:750;color:#fff}
+      .pzone{font-size:10.5px;font-weight:650;color:#b9cfdf;white-space:nowrap}
+      .person.home .pzone{color:#7fd8b2}
+      @media(max-width:760px){.family{gap:10px;padding:9px 12px;bottom:58px}.person{width:58px}.avatar{width:42px;height:42px;font-size:16px}}
+
       @media(max-width:760px){.dock{gap:12px;font-size:11px;padding:10px 14px;max-width:96%;overflow:auto}
         .pin b{font-size:13px}.pin-house{left:34%}}
     
