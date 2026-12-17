@@ -1,4 +1,4 @@
-// New Era Card v32 — premium custom Lovelace UI, video-style.
+// New Era Card v33 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -220,12 +220,11 @@ class NewEraCard extends HTMLElement {
         </svg>
         <a class="pin pin-solar" href="/new-era-test/battery${kioskQ}" data-view="battery">${I.sun}<span>Solar<b>${n(c.solar)}W</b></span></a>
         <a class="pin pin-house" href="/new-era-test/overview${kioskQ}" data-view="overview">${I.home}<span>House<b>${n(c.home_load)}W</b></span></a>
-        <a class="pin pin-batt" href="/new-era-test/battery${kioskQ}" data-view="battery">${I.bolt}<span>Battery ${n(c.soc)}%<b>${Math.abs(Math.round(battW))}W ${battW<-20?"to house":battW>20?"charging":"idle"}</b></span></a>
+        <a class="pin pin-batt" href="/new-era-test/battery${kioskQ}" data-view="battery">${I.bolt}<span>Battery ${n(c.soc)}% · ${n(c.voltage,1)}V<b>${Math.abs(Math.round(battW))}W ${battW<-20?"to house":battW>20?"charging":"idle"}</b></span></a>
         <a class="pin pin-grid" href="/new-era-test/octopus${kioskQ}" data-view="octopus">${I.grid}<span>${gridLabel}<b>${Math.abs(Math.round(gridW))}W · ${p(c.export_rate)}p out</b></span></a>
         <a class="pin pin-car" href="/new-era-test/cars${kioskQ}" data-view="cars">${I.car}<span>Ioniq ${n(c.ioniq_level)}% · Niro ${n(c.niro_level)}%<b>Zappi ${s(c.zappi_status)}</b></span></a>
         <a class="pin pin-money" href="/new-era-test/octopus${kioskQ}" data-view="octopus">${I.pound}<span>Import ${p(c.import_rate)}p<b>Today £${n(c.cost_today,2)} · earned £${n(c.earnings_today,2)}</b></span></a>
         <a class="pin pin-voice" href="/new-era-test/voice${kioskQ}" data-view="voice">${I.mic}<span>Barry<b>Talk to the house</b></span></a>
-        <div class="stage-ring">${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
         <div class="dock">
           <span>Imported <b>${n(c.import_today,2)}kWh</b></span>
           <span>Exported <b>${n(c.export_today,2)}kWh</b></span>
@@ -606,6 +605,10 @@ class NewEraCard extends HTMLElement {
       .pin-money{top:4%;left:3%}
       .pin-voice{top:22%;left:3%}
       .stage-ring{bottom:5%}
+    
+      .pin-batt{padding:14px 20px 14px 14px}
+      .pin-batt b{font-size:22px}
+      .pin-batt span{font-size:13px}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
