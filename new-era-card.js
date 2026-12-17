@@ -1,4 +1,4 @@
-// New Era Card v44 — premium custom Lovelace UI, video-style.
+// New Era Card v45 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only except Barry tap-to-talk (hass-action assist). No service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -773,7 +773,7 @@ class NewEraCard extends HTMLElement {
         box-shadow:0 30px 80px rgba(0,0,0,.55)}
       .sysunit{background:linear-gradient(180deg,#12202e,#0a141e);border-color:rgba(45,212,191,.4)}
       .bigorb{width:150px;height:150px}
-      .orbbtn{border:0;cursor:pointer;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+      .orbbtn{animation:none;border:0;cursor:pointer;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
       .orbbtn:active{transform:scale(.97)}
       .orbmic{font-size:34px;line-height:1}
       .orbtap{font-size:13px;font-weight:700;letter-spacing:.04em}
