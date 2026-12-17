@@ -1,4 +1,4 @@
-// New Era Card v12 — premium custom Lovelace UI, video-style.
+// New Era Card v13 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -374,6 +374,27 @@ class NewEraCard extends HTMLElement {
       .wire.idle{opacity:.25}.wire.idle:after{display:none}
       .wire.rev:after{animation-direction:reverse}
       .node.dim{opacity:.45}
+    
+      /* v13 video-level: Dribbble bento, Tesla panel energy */
+      *{font-variant-numeric:tabular-nums}
+      h1{font-size:40px;letter-spacing:-1px}
+      .eyebrow{color:#37d99a}
+      nav a.active{box-shadow:0 10px 28px rgba(55,217,154,.40)}
+      @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+      .inner>*{animation:rise .55s ease both}
+      .inner>*:nth-child(2){animation-delay:.05s}.inner>*:nth-child(3){animation-delay:.1s}
+      .inner>*:nth-child(4){animation-delay:.15s}.inner>*:nth-child(5){animation-delay:.2s}
+      .inner>*:nth-child(6){animation-delay:.25s}
+      @media(min-width:1020px){
+        .inner:has(.flowpanel){display:grid;grid-template-columns:1.12fr .88fr;gap:12px;align-items:stretch}
+        .inner:has(.flowpanel)>header,.inner:has(.flowpanel)>nav,.inner:has(.flowpanel)>.strip{grid-column:1/-1}
+        .inner:has(.flowpanel)>.hero{grid-row:span 2;margin-top:0;display:flex;align-items:center}
+        .inner:has(.flowpanel)>.flowpanel{margin-top:0}
+        .inner:has(.flowpanel)>.grid{grid-template-columns:1fr 1fr;margin-top:0}
+        .inner:has(.flowpanel) .node{min-width:58px}
+        .inner:has(.flowpanel) .nodelabel{font-size:9.5px;letter-spacing:.8px}
+        .inner:has(.flowpanel) .nodeval{font-size:16px}
+      }
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap"><div class="inner">${body}</div></div>`;
     const sparkEl = this.shadowRoot.querySelector("[data-spark]");
