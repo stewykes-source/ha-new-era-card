@@ -1,4 +1,4 @@
-// New Era Card v8 — premium custom Lovelace UI, video-style.
+// New Era Card v9 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -333,7 +333,37 @@ class NewEraCard extends HTMLElement {
         .val{font-size:23px}.strip{margin-top:9px;padding:10px 16px}
         nav{top:104px}
       }
-        </style>`;
+
+      /* v9 wow layer */
+      .wrap{background:
+        radial-gradient(900px 500px at 85% -10%,rgba(55,217,154,.20),transparent 60%),
+        radial-gradient(800px 520px at -10% 110%,rgba(59,130,246,.22),transparent 60%),
+        radial-gradient(600px 400px at 55% 115%,rgba(167,139,250,.16),transparent 60%),
+        linear-gradient(160deg,#0a1a33,#071224 55%,#050d1d)}
+      .hero,.panel,.card,.strip{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+        box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.09)}
+      .hero{position:relative;overflow:hidden}
+      .hero:before{content:"";position:absolute;inset:0;pointer-events:none;
+        background:radial-gradient(420px 240px at 18% 0%,rgba(55,217,154,.18),transparent 65%)}
+      .ring{filter:drop-shadow(0 0 18px rgba(55,217,154,.45))}
+      .big,.ringbig{text-shadow:0 4px 24px rgba(55,217,154,.35)}
+      nav a{transition:all .2s}
+      nav a.on{box-shadow:0 8px 24px rgba(55,217,154,.35)}
+      .card{transition:transform .18s,border-color .18s}
+      .card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.28)}
+      .grid .card:nth-child(1) .ic{background:linear-gradient(135deg,#f59e0b,#f97316)}
+      .grid .card:nth-child(2) .ic{background:linear-gradient(135deg,#a78bfa,#7c3aed)}
+      .grid .card:nth-child(3) .ic{background:linear-gradient(135deg,#38bdf8,#2563eb)}
+      .grid .card:nth-child(4) .ic{background:linear-gradient(135deg,#34d399,#059669)}
+      .ic{box-shadow:0 8px 18px rgba(0,0,0,.35)}
+      .wire{position:relative;overflow:hidden;background:rgba(255,255,255,.14)}
+      .wire:after{content:"";position:absolute;inset:0;width:40%;
+        background:linear-gradient(90deg,transparent,#37d99a,transparent);
+        animation:flowdash 1.6s linear infinite}
+      @keyframes flowdash{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
+      .chip{backdrop-filter:blur(10px)}
+      .label{opacity:.85}
+            </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap"><div class="inner">${body}</div></div>`;
     const sparkEl = this.shadowRoot.querySelector("[data-spark]");
     if (sparkEl && hass.callApi) {
@@ -341,9 +371,13 @@ class NewEraCard extends HTMLElement {
         const vals = pts.map(v => v[1]); const lo = Math.min(...vals), hi = Math.max(...vals);
         const range = Math.max(1, hi - lo);
         const points = pts.map((v,i) => `${(i/(pts.length-1)*560).toFixed(1)},${(54 - (v[1]-lo)/range*46).toFixed(1)}`).join(" ");
-        sparkEl.innerHTML = `<div class="label" style="margin:10px 0 4px">Battery · last 24 hours</div>
+        const last = points.split(" ").pop().split(",");
+        sparkEl.innerHTML = `<div class="label" style="margin:10px 0 4px;display:flex;justify-content:space-between"><span>Battery · last 24 hours</span><span style="letter-spacing:0;text-transform:none">low ${Math.round(lo)}% · high ${Math.round(hi)}%</span></div>
           <svg viewBox="0 0 560 60" preserveAspectRatio="none" class="sparkline">
-          <polyline points="${points}" fill="none" stroke="#37d99a" stroke-width="2.5" stroke-linejoin="round"/></svg>`; };
+          <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#37d99a" stop-opacity=".45"/><stop offset="1" stop-color="#37d99a" stop-opacity="0"/></linearGradient></defs>
+          <polygon points="0,60 ${points} 560,60" fill="url(#sg)"/>
+          <polyline points="${points}" fill="none" stroke="#37d99a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#37d99a" stroke="#06281c" stroke-width="2"/></svg>`; };
       if (this._sparkPts && Date.now() - (this._sparkAt||0) < 600000) draw(this._sparkPts);
       else if (!this._sparkBusy) { this._sparkBusy = true;
         const start = new Date(Date.now() - 86400000).toISOString();
