@@ -1,4 +1,4 @@
-// New Era Card v33 — premium custom Lovelace UI, video-style.
+// New Era Card v34 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -97,7 +97,7 @@ class NewEraCard extends HTMLElement {
       <header><div><div class="eyebrow">${c.subtitle} · ${dateStr}</div>
       <h1>${title}</h1><div class="sub">${sub}</div></div>
       <div class="chips"><span class="chip clock">${now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</span><span class="chip">${s(c.weather)} ${temp ?? "—"}°C</span><span class="chip">${s(c.sun)==="above_horizon"?"Daylight":"Night"}</span>
-      <span class="chip live"><i></i>Barry</span></div></header>${nav}`;
+      <span class="chip live"><i></i>Barry</span></div></header>${view!=="overview"?`<a class="backpill" href="/new-era-test/overview${kioskQ}" data-view="overview">← House</a>`:""}${nav}`;
     const weatherSub = `${greet} — here's the house at a glance.`;
     const solarW=num(c.solar), battW=num(c.battery_power), gridW=num(c.grid_net);
     const gridLabel=gridW<-20?"Exporting":gridW>20?"Importing":"Grid idle";
@@ -224,6 +224,7 @@ class NewEraCard extends HTMLElement {
         <a class="pin pin-grid" href="/new-era-test/octopus${kioskQ}" data-view="octopus">${I.grid}<span>${gridLabel}<b>${Math.abs(Math.round(gridW))}W · ${p(c.export_rate)}p out</b></span></a>
         <a class="pin pin-car" href="/new-era-test/cars${kioskQ}" data-view="cars">${I.car}<span>Ioniq ${n(c.ioniq_level)}% · Niro ${n(c.niro_level)}%<b>Zappi ${s(c.zappi_status)}</b></span></a>
         <a class="pin pin-money" href="/new-era-test/octopus${kioskQ}" data-view="octopus">${I.pound}<span>Import ${p(c.import_rate)}p<b>Today £${n(c.cost_today,2)} · earned £${n(c.earnings_today,2)}</b></span></a>
+        <a class="pin pin-system" href="/new-era-test/system${kioskQ}" data-view="system">${I.cog}<span>System<b>6 automations</b></span></a>
         <a class="pin pin-voice" href="/new-era-test/voice${kioskQ}" data-view="voice">${I.mic}<span>Barry<b>Talk to the house</b></span></a>
         <div class="dock">
           <span>Imported <b>${n(c.import_today,2)}kWh</b></span>
@@ -609,6 +610,13 @@ class NewEraCard extends HTMLElement {
       .pin-batt{padding:14px 20px 14px 14px}
       .pin-batt b{font-size:22px}
       .pin-batt span{font-size:13px}
+    
+      nav{display:none!important}
+      .inner{padding-left:0!important;max-width:1240px}
+      .pin-system{top:4%;right:3%;left:auto}
+      .backpill{display:inline-flex;margin:14px 0 2px;background:rgba(8,13,20,.68);
+        border:1px solid rgba(45,212,191,.45);color:#fff;border-radius:999px;
+        padding:9px 18px;text-decoration:none;font-weight:700;font-size:14px}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
