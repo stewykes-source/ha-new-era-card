@@ -1,11 +1,11 @@
-// New Era Card v5 — premium custom Lovelace UI, video-style.
+// New Era Card v6 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
   setConfig(config) {
     this._config = Object.assign({
       view: "overview", title: "Mum & Dad's Home", subtitle: "Rainworth",
-      weather: "weather.home",
+      weather: "weather.home", sun: "sun.sun",
       soc: "sensor.battery_bank_3012050169_battery_bank_soc",
       voltage: "sensor.battery_bank_3012050169_battery_bank_voltage",
       battery_power: "sensor.battery_bank_3012050169_battery_bank_power",
@@ -92,7 +92,7 @@ class NewEraCard extends HTMLElement {
     const head = (title, sub) => `
       <header><div><div class="eyebrow">${c.subtitle} · ${dateStr}</div>
       <h1>${title}</h1><div class="sub">${sub}</div></div>
-      <div class="chips"><span class="chip">${s(c.weather)} ${temp ?? "—"}°C</span>
+      <div class="chips"><span class="chip clock">${now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</span><span class="chip">${s(c.weather)} ${temp ?? "—"}°C</span><span class="chip">${s(c.sun)==="above_horizon"?"Daylight":"Night"}</span>
       <span class="chip live"><i></i>Barry</span></div></header>${nav}`;
     const weatherSub = `${greet} — here's the house at a glance.`;
     let body = "";
@@ -187,8 +187,7 @@ class NewEraCard extends HTMLElement {
       <section class="hero split"><div>${ring(soc, n(c.soc)+"%", n(c.voltage,1)+" volts")}</div>
         <div class="heroinfo"><div class="label">Battery · ${s(c.battery_status)}</div>
         <div class="big">${n(c.battery_power)}<span>W</span></div>
-        <div class="note">Floor tonight 50% · discharge tonight ${onoff(c.discharge_tonight)} ·
-        export worthwhile ${s(c.worthwhile)==="on"?"yes":"not yet"}</div>
+        <div class="note statusline">${num(c.battery_power)<0?"Battery is covering the house":num(c.battery_power)>0?"Battery is charging":"House is running on solar/grid"} · export ${s(c.worthwhile)==="on"?"worthwhile now":"not worthwhile yet"} · cars ready at ${n(c.ioniq_level)}% / ${n(c.niro_level)}%</div><div class="note">Overnight floor 50% · discharge tonight ${onoff(c.discharge_tonight)}</div><div class="spark" data-spark></div>
         ${bar(soc)}<div class="row"><span>Today £${n(c.cost_today,2)} in</span>
         <span>£${n(c.earnings_today,2)} earned</span></div></div></section>
       <section class="panel flowpanel"><div class="label">Power flow · live</div>
@@ -296,8 +295,46 @@ class NewEraCard extends HTMLElement {
       .links a{color:#bfe3ff;text-decoration:none;font-weight:650;font-size:13.5px;
         background:rgba(98,199,255,.12);border:1px solid rgba(98,199,255,.3);
         padding:9px 14px;border-radius:999px}
-    </style>`;
+
+      .wrap{border-radius:0;min-height:100dvh;padding:26px}
+      .wrap::before,.wrap::after{content:"";position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none}
+      .wrap::before{width:420px;height:420px;background:rgba(55,217,154,.20);top:-160px;left:-120px;animation:drift 14s ease-in-out infinite alternate}
+      .wrap::after{width:460px;height:460px;background:rgba(98,199,255,.18);bottom:-200px;right:-140px;animation:drift 18s ease-in-out infinite alternate-reverse}
+      @keyframes drift{to{transform:translate(50px,34px) scale(1.12)}}
+      .inner{position:relative;z-index:1}
+      .clock{font-size:15px;font-weight:800;letter-spacing:.4px}
+      .statusline{font-size:14.5px;color:#e6f0f8;font-weight:600}
+      .sparkline{width:100%;height:56px;display:block}
+      .card,.hero,.panel{transition:transform .25s ease,border-color .25s ease}
+      .card:hover,.panel:hover{transform:translateY(-3px);border-color:rgba(127,216,178,.45)}
+      nav{position:sticky;top:12px;z-index:5;backdrop-filter:blur(16px)}
+      @media(min-width:1020px){
+        .inner{padding-left:196px;max-width:1240px}
+        nav{position:absolute;left:0;top:128px;flex-direction:column;width:168px;border-radius:22px;padding:8px}
+        nav a{padding:11px 15px;font-size:14.5px}
+        h1{font-size:40px}.big{font-size:60px}
+      }
+      @media(max-width:640px){.wrap{padding:16px}nav{overflow-x:auto;flex-wrap:nowrap;max-width:100%}nav a{white-space:nowrap}}
+        </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap"><div class="inner">${body}</div></div>`;
+    const sparkEl = this.shadowRoot.querySelector("[data-spark]");
+    if (sparkEl && hass.callApi) {
+      const draw = (pts) => { if (!pts || pts.length < 2) return;
+        const vals = pts.map(v => v[1]); const lo = Math.min(...vals), hi = Math.max(...vals);
+        const range = Math.max(1, hi - lo);
+        const points = pts.map((v,i) => `${(i/(pts.length-1)*560).toFixed(1)},${(54 - (v[1]-lo)/range*46).toFixed(1)}`).join(" ");
+        sparkEl.innerHTML = `<div class="label" style="margin:10px 0 4px">Battery · last 24 hours</div>
+          <svg viewBox="0 0 560 60" preserveAspectRatio="none" class="sparkline">
+          <polyline points="${points}" fill="none" stroke="#37d99a" stroke-width="2.5" stroke-linejoin="round"/></svg>`; };
+      if (this._sparkPts && Date.now() - (this._sparkAt||0) < 600000) draw(this._sparkPts);
+      else if (!this._sparkBusy) { this._sparkBusy = true;
+        const start = new Date(Date.now() - 86400000).toISOString();
+        hass.callApi("GET", `history/period/${start}?filter_entity_id=${c.soc}&minimal_response&no_attributes`)
+          .then(r => { const rows = (r && r[0]) || [];
+            this._sparkPts = rows.map(x => [x.last_changed, parseFloat(x.state)]).filter(x => !isNaN(x[1]));
+            this._sparkAt = Date.now(); draw(this._sparkPts); })
+          .catch(() => {}).finally(() => { this._sparkBusy = false; }); }
+    }
   }
   getCardSize() { return 14; }
 }
