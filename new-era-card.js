@@ -1,4 +1,4 @@
-// New Era Card v38 — premium custom Lovelace UI, video-style.
+// New Era Card v39 — premium custom Lovelace UI, video-style.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only. No controls, no service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -169,35 +169,48 @@ class NewEraCard extends HTMLElement {
       </div>`;
     } else if (view === "octopus") {
       const worth = s(c.worthwhile) === "on";
-      const imp = num(c.import_rate)*100, exp = num(c.export_rate)*100, nxt = num(c.next_rate)*100;
       body = head("Octopus", "Intelligent Go in, Agile Outgoing out.") + `
-      <section class="hero split"><div class="heroinfo"><div class="label">Import now</div>
-        <div class="big">${p(c.import_rate)}<span>p/kWh</span></div>
-        <div class="note">Next slot ${p(c.next_rate)}p · today £${n(c.cost_today,2)} ·
-        imported ${n(c.import_today,2)}kWh</div>${bar(Math.min(100, imp*2.2))}</div>
-        <div class="verdict ${worth?"yes":"no"}"><div class="label">Export worthwhile</div>
-        <div class="verdictbig">${worth?"Yes":"Not yet"}</div>
-        <div class="note">Export ${p(c.export_rate)}p against the
-        ${n(c.evening_threshold,0)}p day / ${n(c.overnight_threshold,0)}p night bar</div></div></section>
-      <div class="grid">
-        ${tile(I.plug,"Export now",p(c.export_rate)+"p","Agile Outgoing",bar(Math.min(100,exp*2.2),"bluefill"))}
-        ${tile(I.bolt,"Next import",p(c.next_rate)+"p","Half-hourly slots",bar(Math.min(100,nxt*2.2)))}
-        ${tile(I.pound,"Earned today","£"+n(c.earnings_today,2),"Exported "+n(c.export_today,2)+"kWh")}
-        ${tile(I.home,"Cost today","£"+n(c.cost_today,2),"Imported "+n(c.import_today,2)+"kWh")}
-        ${tile(I.car,"Intelligent",s(c.intelligent).replaceAll("_"," ").toLowerCase().replace(/^./,ch=>ch.toUpperCase()),"Zappi "+s(c.zappi_status))}
-        ${tile(I.sun,"Solar today",n(c.solar_today,2)+"kWh","Now "+n(c.solar)+"W")}
+      <div class="battlayout">
+        <div class="priceunit">
+          <div class="label">Import now</div>
+          <div class="battpct">${p(c.import_rate)}<span class="unitw">p</span></div>
+          <div class="battstat">Next slot ${p(c.next_rate)}p</div>
+          <div class="verdictline ${worth?"yes":"no"}">Export worthwhile: ${worth?"Yes":"Not yet"}</div>
+        </div>
+        <div class="battinfo">
+          <div class="label">Export now</div>
+          <div class="big">${p(c.export_rate)}<span>p/kWh</span></div>
+          <div class="floorbar"><i style="width:${Math.min(100,num(c.export_rate)*100/60*100)}%"></i>
+            <em style="left:${num(c.evening_threshold)/60*100}%"></em></div>
+          <div class="row"><span>Day bar ${n(c.evening_threshold,0)}p</span><span>Night bar ${n(c.overnight_threshold,0)}p</span></div>
+          <div class="battrows">
+            <div class="kv"><span>Cost today</span><b>£${n(c.cost_today,2)} · imported ${n(c.import_today,2)} kWh</b></div>
+            <div class="kv"><span>Earned today</span><b>£${n(c.earnings_today,2)} · exported ${n(c.export_today,2)} kWh</b></div>
+            <div class="kv"><span>Grid now</span><b>${gridLabel} ${Math.abs(Math.round(gridW))}W</b></div>
+            <div class="kv"><span>Intelligent</span><b>${s(c.intelligent).replaceAll("_"," ").toLowerCase().replace(/^./,ch=>ch.toUpperCase())}</b></div>
+            <div class="kv"><span>Solar today</span><b>${n(c.solar_today,2)} kWh · now ${n(c.solar)}W</b></div>
+          </div>
+          <div class="guardchips"><span>Intelligent Go</span><span>Agile Outgoing</span>
+          <span>Solar surplus bar ${n(c.solar_threshold,0)}p</span></div>
+        </div>
       </div>`;
     } else if (view === "cars") {
-      const car = (name, level, range) => `
-        <section class="hero split"><div>${ring(num(level), n(level)+"%", n(range)+" miles")}</div>
-        <div class="heroinfo"><div class="label">Electric car</div><div class="big2">${name}</div>
-        <div class="note">${n(range)} miles of range ready.</div>${bar(num(level))}</div></section>`;
-      body = head("Cars", "Both charged, both ready when needed.") +
-        car("Hyundai Ioniq 5", c.ioniq_level, c.ioniq_range) +
-        car("Kia Niro EV", c.niro_level, c.niro_range) + `
-      <div class="grid">
-        ${tile(I.plug,"Zappi charger",s(c.zappi_status),"Charging "+n(c.zappi_power)+"W")}
-        ${tile(I.bolt,"Intelligent Octopus",s(c.intelligent).replaceAll("_"," ").toLowerCase().replace(/^./,ch=>ch.toUpperCase()),"Smart charging state")}
+      const carunit=(name,level,range)=>`
+        <div class="carunit">
+          <div class="carfill" style="height:${Math.max(3,Math.min(100,num(level)))}%"></div>
+          <div class="battunit-in"><div class="carname">${name}</div>
+          <div class="battpct">${n(level)}%</div>
+          <div class="battvolts">${n(range)} miles</div></div>
+        </div>`;
+      body = head("Cars", "Both charged, both ready when needed.") + `
+      <div class="carslayout">
+        ${carunit("Hyundai Ioniq 5",c.ioniq_level,c.ioniq_range)}
+        ${carunit("Kia Niro EV",c.niro_level,c.niro_range)}
+      </div>
+      <div class="battrows carrows">
+        <div class="kv"><span>Zappi charger</span><b>${s(c.zappi_status)} · ${n(c.zappi_power)}W</b></div>
+        <div class="kv"><span>Intelligent Octopus</span><b>${s(c.intelligent).replaceAll("_"," ").toLowerCase().replace(/^./,ch=>ch.toUpperCase())}</b></div>
+        <div class="kv"><span>Grid now</span><b>${gridLabel} ${Math.abs(Math.round(gridW))}W</b></div>
       </div>`;
     } else if (view === "voice") {
       body = head("Voice", "Talk to the house through Barry.") + `
@@ -242,7 +255,7 @@ class NewEraCard extends HTMLElement {
       <section class="stage">
         <svg class="solixflow" viewBox="0 0 1600 1000" preserveAspectRatio="none">
           <path class="sf ${solarW>20?"on":""}" d="M690,310 C700,430 700,500 700,560"/>
-          <path class="sf ${battW<-20?"on rev":battW>20?"on":""}" d="M390,590 C480,580 600,570 700,560"/>
+          <path class="sf ${battW<-20?"on":battW>20?"on rev":""}" d="M390,590 C480,580 600,570 700,560"/>
           <path class="sf ${gridW>20?"on rev":gridW<-20?"on":""}" d="M700,590 C950,680 1250,800 1540,930"/>
           <path class="sf ${num(c.zappi_power)>200?"on":""}" d="M720,560 C820,540 840,525 885,500"/>
           <circle class="sfdot" cx="690" cy="310" r="10"/><circle class="sfdot" cx="390" cy="590" r="10"/>
@@ -701,6 +714,24 @@ class NewEraCard extends HTMLElement {
         border:1px solid rgba(147,197,253,.4)}
       .splitbar{height:12px;border-radius:99px;background:rgba(251,191,36,.35);overflow:hidden;margin:16px 0 10px}
       .splitbar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:99px}
+    
+      .priceunit{width:340px;height:460px;border-radius:36px;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;gap:14px;text-align:center;
+        background:linear-gradient(180deg,#1d1430,#0d0a1c);border:1px solid rgba(167,139,250,.45);
+        box-shadow:0 30px 80px rgba(0,0,0,.55)}
+      .priceunit .battpct{font-size:88px}
+      .verdictline{font-weight:750;font-size:16px;border-radius:999px;padding:9px 18px;
+        background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
+      .verdictline.yes{color:#6ee7b7;border-color:rgba(110,231,183,.5)}
+      .carslayout{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:26px}
+      @media(max-width:800px){.carslayout{grid-template-columns:1fr}}
+      .carunit{position:relative;height:420px;border-radius:36px;overflow:hidden;
+        background:linear-gradient(180deg,#0f2233,#0a1420);border:1px solid rgba(56,189,248,.4);
+        box-shadow:0 30px 80px rgba(0,0,0,.55)}
+      .carfill{position:absolute;left:0;right:0;bottom:0;
+        background:linear-gradient(180deg,rgba(56,189,248,.75),rgba(14,116,180,.45));transition:height .8s ease}
+      .carname{font-size:21px;font-weight:750;text-shadow:0 2px 16px rgba(0,0,0,.6)}
+      .carrows{margin-top:26px}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (!this._tick) this._tick = setInterval(() => {
