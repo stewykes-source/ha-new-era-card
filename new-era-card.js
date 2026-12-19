@@ -1,4 +1,4 @@
-// New Era Card v49 — full light glass redesign (Code XR Dashboard V22 reference).
+// New Era Card v50 — light glass redesign, Overview fit/contrast fixes.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only except Barry tap-to-talk (hass-action assist). No service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -169,7 +169,7 @@ class NewEraCard extends HTMLElement {
             <div class="kv"><span>Solar</span><b>${n(c.solar)}W</b></div>
             <div class="kv"><span>House</span><b>${n(c.home_load)}W</b></div>
             <div class="kv"><span>Grid</span><b>${gridLabel} ${Math.abs(Math.round(gridW))}W</b></div>
-            <div class="kv"><span>Export now</span><b>${p(c.export_rate)}p</b></div>
+            <div class="kv"><span>Export rate now</span><b>${p(c.export_rate)}p/kWh</b></div>
             <div class="kv"><span>Discharge tonight</span><b>${onoff(c.discharge_tonight)} · running ${onoff(c.discharge_running)}</b></div>
           </div>
           <div class="guardchips"><span>Day bar ${n(c.evening_threshold,0)}p</span>
@@ -213,13 +213,15 @@ class NewEraCard extends HTMLElement {
           <div class="battunit-in"><div class="carname">${name}</div><img class="carimg" src="${img}" alt="${name}">
           <div class="battpct">${n(level)}%</div>
           <div class="battvolts">${n(range)} miles</div>
-          <div class="carchips"><span>${s(d.lock)==="locked"?"Locked":"Unlocked"}</span>
-          <span>${s(d.loc)==="home"?"At home":s(d.loc)}</span>
+          <div class="carchips"><span>${s(d.lock)==="locked"?"Locked":s(d.lock)==="unlocked"?"Unlocked":"Lock unknown"}</span>
+          <span>${s(d.loc)==="home"?"At home":s(d.loc)==="not_home"?"Away":(s(d.loc)==="unknown"||s(d.loc)==="unavailable"||s(d.loc)==="—")?"Location unknown":s(d.loc).replaceAll("_"," ")}</span>
           <span>${s(d.charge)==="on"?"Charging":s(d.plug)==="on"?"Plugged in":s(d.plug)==="unknown"?"Plug unknown":"Unplugged"}</span>
-          <span>12V ${n(d.v12)}%</span><span>Limit ${n(d.limit)}%</span>
+          ${isNaN(parseFloat(s(d.v12)))?"":`<span>12V ${n(d.v12)}%</span>`}${isNaN(parseFloat(s(d.limit)))?"":`<span>Limit ${n(d.limit)}%</span>`}
           <span>${Math.round(num(d.odo)*0.621371).toLocaleString("en-GB")} miles total</span></div></div>
         </div>`;
-      body = head("Cars", "Both charged, both ready when needed.") + `
+      body = head("Cars", num(c.ioniq_level)>=70&&num(c.niro_level)>=70 ? "Both well charged, ready when needed."
+        : num(c.ioniq_level)<40||num(c.niro_level)<40 ? "One car could do with a charge soon."
+        : "Charge levels at a glance.") + `
       <div class="carslayout">
         ${carunit("Hyundai Ioniq 5",c.ioniq_level,c.ioniq_range,"https://stewykes-source.github.io/ha-new-era-card/ioniq5.png",{lock:c.ioniq_lock,plug:c.ioniq_plug,charge:c.ioniq_charge,v12:c.ioniq_12v,odo:c.ioniq_odo,loc:c.ioniq_loc,limit:c.ioniq_limit})}
         ${carunit("Kia Niro EV",c.niro_level,c.niro_range,"https://stewykes-source.github.io/ha-new-era-card/niro.png",{lock:c.niro_lock,plug:c.niro_plug,charge:c.niro_charge,v12:c.niro_12v,odo:c.niro_odo,loc:c.niro_loc,limit:c.niro_limit})}
@@ -285,11 +287,11 @@ class NewEraCard extends HTMLElement {
         <svg class="solixflow" viewBox="0 0 1600 1000" preserveAspectRatio="none">
           <path class="sf ${solarW>20?"on":""}" d="M690,310 C700,430 700,500 700,560"/>
           <path class="sf ${battW<-20?"on":battW>20?"on rev":""}" d="M390,590 C480,580 600,570 700,560"/>
-          <path class="sf ${gridW>20?"on rev":gridW<-20?"on":""}" d="M700,590 C950,680 1250,800 1540,930"/>
+          <path class="sf ${gridW>20?"on rev":gridW<-20?"on":""}" d="M700,590 C950,670 1220,780 1470,855"/>
           <path class="sf ${num(c.zappi_power)>200?"on":""}" d="M720,560 C820,540 840,525 885,500"/>
           <circle class="sfdot" cx="690" cy="310" r="10"/><circle class="sfdot" cx="390" cy="590" r="10"/>
           <circle class="sfdot" cx="700" cy="560" r="10"/><circle class="sfdot" cx="885" cy="500" r="10"/>
-          <circle class="sfdot" cx="1540" cy="930" r="10"/>
+          <circle class="sfdot" cx="1470" cy="855" r="10"/>
         </svg>
         <a class="pin pin-solar" href="/new-era-test/solar${kioskQ}" data-view="solar">${I.sun}<span>Solar<b>${n(c.solar)}W</b></span></a>
         <a class="pin pin-house" href="/new-era-test/overview${kioskQ}" data-view="overview">${I.home}<span>House<b>${n(c.home_load)}W</b></span></a>
@@ -922,6 +924,26 @@ class NewEraCard extends HTMLElement {
       @keyframes wipeOut{from{transform:translateX(-12%)}to{transform:translateX(105%)}}
       @media(max-width:760px){.inner{padding-left:76px!important}nav{left:10px;width:52px}
         nav a{width:38px;height:38px}.battinfo{padding:20px}}
+
+      /* ===== v50 Overview light/fit fixes ===== */
+      /* earlier .wrap[data-view="overview"] rules used !important at higher
+         specificity than v49's .wrap, so Overview stayed dark — match it */
+      .wrap[data-view="overview"]{color:#17352a!important;background:
+        radial-gradient(760px 460px at 8% -10%,rgba(167,243,208,.55),transparent 62%),
+        radial-gradient(820px 520px at 105% 0%,rgba(254,215,170,.55),transparent 62%),
+        linear-gradient(118deg,#dff3e4 0%,#eef6ec 38%,#f7efdd 72%,#f3e7d3 100%)!important}
+      .wrap[data-view="overview"] h1{color:#123c2c!important}
+      .wrap[data-view="overview"] .sub{color:#5d7268!important}
+      .wrap[data-view="overview"] .eyebrow{color:#0e8a5f!important}
+      /* stage fits viewport incl. header, wrap padding and frame border */
+      .stage{width:min(100%,calc((100dvh - 262px)*1.6))!important;
+        max-height:calc(100dvh - 262px)!important;min-height:0!important;margin:14px auto 0!important}
+      .dock{bottom:14px!important;max-width:calc(100% - 28px);flex-wrap:wrap;justify-content:center;
+        white-space:normal;text-align:center}
+      .family{bottom:82px!important}
+      .pin-grid{bottom:17%!important;right:5%!important;top:auto!important}
+      @media(max-width:760px){.stage{width:100%!important;max-height:none!important}
+        .family{bottom:96px!important}.dock{gap:6px 14px}}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (this._wipeOut) { this._wipeOut = false;
