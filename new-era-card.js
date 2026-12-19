@@ -1,4 +1,4 @@
-// New Era Card v50 — light glass redesign, Overview fit/contrast fixes.
+// New Era Card v51 — light glass redesign, Life360/dock overlap fix.
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only except Barry tap-to-talk (hass-action assist). No service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -944,6 +944,27 @@ class NewEraCard extends HTMLElement {
       .pin-grid{bottom:17%!important;right:5%!important;top:auto!important}
       @media(max-width:760px){.stage{width:100%!important;max-height:none!important}
         .family{bottom:96px!important}.dock{gap:6px 14px}}
+
+      /* ===== v51 Life360/dock overlap fix =====
+         Dock forced to one compact row: 10px pad + ~15px line + border
+         = ~37px tall, bottom:14px, so its top sits 51px above stage base.
+         Family bottom:64px gives a 13px clear gap. Compact family card
+         (~91px) tops out 155px above base; House pin lifted to top:55%
+         keeps >=13px clear of it down to 768px-tall landscape. */
+      .dock{bottom:14px!important;flex-wrap:nowrap!important;white-space:nowrap!important;
+        gap:20px;padding:10px 20px;font-size:12.5px;line-height:1.2}
+      .family{bottom:64px!important;gap:14px;padding:9px 16px 8px;border-radius:22px}
+      .person{width:64px}
+      .avatar{width:44px;height:44px;font-size:16px}
+      .pname{margin-top:4px;font-size:12px;line-height:1.2}
+      .pzone{font-size:10px;line-height:1.2}
+      .pin-house{top:55%!important;left:40%!important}
+      @media(max-width:760px){
+        .family{bottom:104px!important;gap:8px;padding:8px 10px}
+        .person{width:54px}.avatar{width:38px;height:38px;font-size:14px}
+        .dock{flex-wrap:wrap!important;white-space:normal!important;gap:6px 12px;
+          padding:8px 12px;font-size:11px}
+        .pin-house{top:48%!important;left:34%!important}}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
     if (this._wipeOut) { this._wipeOut = false;
