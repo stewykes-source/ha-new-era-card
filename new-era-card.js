@@ -1,4 +1,4 @@
-// New Era Card v48 — premium custom Lovelace UI, video-style.
+// New Era Card v49 — full light glass redesign (Code XR Dashboard V22 reference).
 // Views: overview (default), battery, octopus, cars, voice, system.
 // Display-only except Barry tap-to-talk (hass-action assist). No service calls, no secrets.
 class NewEraCard extends HTMLElement {
@@ -101,15 +101,15 @@ class NewEraCard extends HTMLElement {
       <div class="card">${ic}<div class="label">${label}</div>
       <div class="val">${val}</div><div class="note">${note}</div>${extra}</div>`;
     const bar = (pct, cls="") => `<div class="bar"><div class="fill ${cls}" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div>`;
-    const views = [["overview","Overview"],["battery","Battery"],["octopus","Octopus"],
+    const views = [["overview","Overview"],["solar","Solar"],["battery","Battery"],["octopus","Octopus"],
       ["cars","Cars"],["voice","Voice"],["system","System"]];
     const kioskQ = /[?&]kiosk\b/.test(window.location.search) ? "?kiosk" : "";
-    const navIcons = {overview:I.home,battery:I.bolt,octopus:I.pound,cars:I.car,voice:I.mic,system:I.cog};
+    const navIcons = {overview:I.home,solar:I.sun,battery:I.bolt,octopus:I.pound,cars:I.car,voice:I.mic,system:I.cog};
     const nav = `<nav>${views.map(([v,t]) =>
-      `<a href="/new-era-test/${v}${kioskQ}" data-view="${v}" class="${view===v?"active":""}"><span class="navic">${navIcons[v]}</span>${t}</a>`).join("")}</nav>`;
+      `<a href="/new-era-test/${v}${kioskQ}" data-view="${v}" title="${t}" aria-label="${t}" class="${view===v?"active":""}"><span class="navic">${navIcons[v]}</span><span class="navlabel">${t}</span></a>`).join("")}</nav>`;
     const head = (title, sub) => `
       <header><div><div class="eyebrow">${c.subtitle} · ${dateStr}</div>
-      <h1>${title}</h1><div class="sub">${sub}</div></div>
+      <h1>${title.includes(" ")?title.replace(/(\S+)$/, '<em class="accent">$1</em>'):title}</h1><div class="sub">${sub}</div></div>
       <div class="chips"><span class="chip clock">${now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</span><span class="chip">${s(c.weather)} ${temp ?? "—"}°C</span><span class="chip">${s(c.sun)==="above_horizon"?"Daylight":"Night"}</span>
       <span class="chip live"><i></i>Barry</span></div></header>${view!=="overview"?`<a class="backpill" href="/new-era-test/overview${kioskQ}" data-view="overview">← House</a>`:""}${nav}`;
     const weatherSub = `${greet} — here's the house at a glance.`;
@@ -806,8 +806,138 @@ class NewEraCard extends HTMLElement {
       .askrows{margin-top:8px}
       .ontext{color:#6ee7b7}
       .syslinks{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+
+      /* ===== v49 full light glass redesign (Dashboard V22 reference) ===== */
+      .wrap{color:#17352a!important;background:
+        radial-gradient(760px 460px at 8% -10%,rgba(167,243,208,.55),transparent 62%),
+        radial-gradient(820px 520px at 105% 0%,rgba(254,215,170,.55),transparent 62%),
+        linear-gradient(118deg,#dff3e4 0%,#eef6ec 38%,#f7efdd 72%,#f3e7d3 100%)!important}
+      .wrap::before,.wrap::after{display:none!important}
+      .inner{padding-left:96px!important;max-width:1280px}
+      h1{background:none!important;-webkit-background-clip:initial;background-clip:initial;
+        color:#123c2c!important;font-weight:800}
+      h1 .accent{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;color:#e07840}
+      .eyebrow{color:#0e8a5f!important}
+      .sub,.note{color:#5d7268!important}
+      .label{color:#71857b!important}
+      .chip{background:rgba(255,255,255,.72)!important;border:1px solid rgba(18,60,44,.10)!important;
+        color:#17352a;box-shadow:0 6px 18px rgba(18,60,44,.08);backdrop-filter:blur(12px)}
+      .chip.live i{background:#10b981}
+      /* floating dark-green pill rail */
+      nav{display:flex!important;position:absolute!important;left:20px;top:50%;transform:translateY(-50%);
+        flex-direction:column;align-items:center;gap:8px;width:60px;margin:0!important;padding:14px 8px!important;
+        background:linear-gradient(180deg,#123c2c,#0c2b20)!important;border:1px solid rgba(255,255,255,.25)!important;
+        border-radius:999px!important;box-shadow:0 22px 44px rgba(12,43,32,.35);z-index:30;backdrop-filter:none}
+      nav a{display:grid;place-items:center;width:44px;height:44px;padding:0!important;border-radius:50%!important;
+        color:#cfe8da!important;transition:all .25s ease}
+      nav a:hover{background:rgba(255,255,255,.14);color:#fff!important;transform:scale(1.06)}
+      nav a.active{background:radial-gradient(circle at 35% 30%,#a7f3d0,#34d399)!important;color:#0c2b20!important;
+        box-shadow:0 0 0 4px rgba(52,211,153,.25),0 0 26px rgba(52,211,153,.75);transform:scale(1.08)}
+      .navlabel{display:none}
+      .navic .ic{width:24px;height:24px;background:transparent!important;border:none!important;box-shadow:none!important;color:inherit!important;margin:0}
+      .navic .ic svg{width:21px;height:21px}
+      .backpill{background:rgba(255,255,255,.78)!important;border:1px solid rgba(18,60,44,.12)!important;
+        color:#123c2c!important;box-shadow:0 8px 20px rgba(18,60,44,.10);backdrop-filter:blur(12px)}
+      /* glass cards everywhere */
+      .card,.panel,.hero,.strip,.battinfo,.roof,.battunit,.carunit,.barryunit{
+        background:linear-gradient(155deg,rgba(255,255,255,.88),rgba(255,255,255,.58))!important;
+        border:1px solid rgba(255,255,255,.85)!important;border-radius:24px!important;
+        box-shadow:0 18px 42px rgba(18,60,44,.13),inset 0 1px 0 #fff!important;
+        backdrop-filter:blur(16px) saturate(1.25);color:#17352a}
+      .battinfo{padding:26px 30px}
+      .card:hover,.panel:hover,.roof:hover{transform:translateY(-4px)}
+      .big,.battpct,.val,.ringbig{color:#123c2c;text-shadow:none!important}
+      .big span{color:#71857b}
+      .kv{color:#476154!important;border-bottom:1px solid rgba(18,60,44,.09)!important}
+      .kv b{color:#123c2c!important}
+      .guardchips span,.carchips span{background:rgba(255,255,255,.8)!important;
+        border:1px solid rgba(18,60,44,.12)!important;color:#24503d!important;
+        box-shadow:0 5px 14px rgba(18,60,44,.07)}
+      .row{color:#476154}
+      .floorbar,.splitbar,.bar{height:14px!important;background:rgba(18,60,44,.10)!important;
+        box-shadow:inset 0 2px 5px rgba(18,60,44,.12)}
+      .floorbar i{background:linear-gradient(90deg,#34d399,#0e8a5f)!important;border-radius:99px}
+      .floorbar em{background:#e07840!important}
+      .splitbar{background:rgba(224,120,64,.28)!important}
+      .splitbar i{background:linear-gradient(90deg,#f2a65a,#e07840)!important}
+      .fill{background:linear-gradient(90deg,#34d399,#0e8a5f)!important}
+      /* units */
+      .battunit:before{background:#fff!important;border-color:rgba(18,60,44,.14)!important}
+      .battfill{background:linear-gradient(180deg,rgba(110,231,183,.95),rgba(14,138,95,.75))!important}
+      .battvolts{color:#0e8a5f!important}
+      .battstat{background:rgba(255,255,255,.85)!important;border:1px solid rgba(18,60,44,.12)!important;color:#24503d!important}
+      .priceunit,.sysunit{background:linear-gradient(165deg,#174733,#0c2b20)!important;
+        border:1px solid rgba(255,255,255,.3)!important;border-radius:28px!important;
+        box-shadow:0 26px 56px rgba(12,43,32,.38)!important;color:#eafff3}
+      .priceunit .battpct,.sysunit .battpct{color:#fff}
+      .priceunit .label,.sysunit .label{color:#9fd8bd!important}
+      .priceunit .battstat,.sysunit .battstat{background:rgba(255,255,255,.12)!important;color:#eafff3!important;border-color:rgba(255,255,255,.25)!important}
+      .verdictline{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.28)!important;color:#eafff3}
+      .verdictline.yes{color:#6ee7b7!important;border-color:rgba(110,231,183,.6)!important}
+      .roofhead span{color:#123c2c}.roofhead b{color:#0e8a5f}
+      .roofsub{color:#71857b}
+      .roofgrid i{background:linear-gradient(150deg,#2f6b4f,#123c2c)!important;border-color:rgba(167,243,208,.5)!important;border-radius:10px}
+      .carfill{background:linear-gradient(180deg,rgba(253,186,116,.9),rgba(224,120,64,.55))!important}
+      .carname{color:#123c2c;text-shadow:none}
+      .carimg{filter:drop-shadow(0 20px 22px rgba(18,60,44,.28))}
+      .orb{background:conic-gradient(from 0deg,#34d399,#a7f3d0,#f2a65a,#34d399)!important;
+        box-shadow:0 18px 44px rgba(14,138,95,.35),inset 0 0 30px rgba(255,255,255,.55)!important}
+      .ontext{color:#0e8a5f!important}
+      .links a,.syslinks a{background:#123c2c!important;border:none!important;color:#eafff3!important;
+        box-shadow:0 10px 22px rgba(12,43,32,.28)}
+      .ic{box-shadow:0 8px 18px rgba(18,60,44,.14)!important}
+      .ic.amber{color:#e07840}.ic.blue{color:#0e8a5f}.ic.green{color:#0e8a5f}.ic.violet{color:#e07840}
+      /* overview stage in glass frame, frosted pins */
+      .stage{border:7px solid rgba(255,255,255,.72);border-radius:30px!important;
+        box-shadow:0 30px 70px rgba(18,60,44,.28),inset 0 0 0 1px rgba(18,60,44,.12);margin-top:16px}
+      .pin{background:rgba(255,255,255,.84)!important;border:1px solid rgba(255,255,255,.95)!important;
+        color:#123c2c!important;box-shadow:0 14px 32px rgba(18,60,44,.24)!important;
+        backdrop-filter:blur(14px) saturate(1.3)}
+      .pin:hover,.pin:active{border-color:#34d399!important}
+      .pin span{color:#5d7268!important}.pin b{color:#123c2c!important}
+      .pin .ic{background:linear-gradient(145deg,#d1fae5,#a7f3d0)!important;border:none!important;color:#0c2b20!important}
+      .sf{stroke:rgba(255,255,255,.45)}
+      .sf.on{stroke:#34d399;filter:drop-shadow(0 0 6px rgba(52,211,153,.9))}
+      .sfdot{fill:#34d399}
+      .family{background:rgba(255,255,255,.84)!important;border:1px solid rgba(255,255,255,.95)!important;
+        box-shadow:0 18px 40px rgba(18,60,44,.22)!important}
+      .pname{color:#123c2c!important}.pzone{color:#71857b!important}
+      .person.home .pzone{color:#0e8a5f!important}
+      .homedot{border-color:#fff!important}
+      .dock{background:rgba(255,255,255,.86)!important;border:1px solid rgba(255,255,255,.95)!important;
+        color:#5d7268!important;box-shadow:0 16px 36px rgba(18,60,44,.20)!important}
+      .dock b{color:#123c2c!important}
+      /* staggered entrances + wipe */
+      .battlayout>*,.solarlayout>*,.carslayout>*{animation:rise .6s cubic-bezier(.22,1,.36,1) both}
+      .battlayout>*:nth-child(2),.solarlayout>*:nth-child(2),.carslayout>*:nth-child(2){animation-delay:.12s}
+      .kv{animation:rise .5s ease both}
+      .kv:nth-child(2){animation-delay:.05s}.kv:nth-child(3){animation-delay:.1s}
+      .kv:nth-child(4){animation-delay:.15s}.kv:nth-child(5){animation-delay:.2s}.kv:nth-child(6){animation-delay:.25s}
+      .wipe{position:absolute;inset:-10% -30%;z-index:40;pointer-events:none;
+        background:linear-gradient(100deg,#0c2b20 55%,#174733 78%,rgba(23,71,51,0));
+        border-radius:0 50% 50% 0/0 100% 100% 0}
+      .wipe-in{animation:wipeIn .19s ease-in both}
+      .wipe-out{animation:wipeOut .48s cubic-bezier(.22,1,.36,1) both}
+      @keyframes wipeIn{from{transform:translateX(-105%)}to{transform:translateX(-12%)}}
+      @keyframes wipeOut{from{transform:translateX(-12%)}to{transform:translateX(105%)}}
+      @media(max-width:760px){.inner{padding-left:76px!important}nav{left:10px;width:52px}
+        nav a{width:38px;height:38px}.battinfo{padding:20px}}
             </style>`;
     this.shadowRoot.innerHTML = css + `<div class="wrap" data-view="${view}"><div class="inner">${body}</div></div>`;
+    if (this._wipeOut) { this._wipeOut = false;
+      const w=document.createElement("div"); w.className="wipe wipe-out";
+      this.shadowRoot.querySelector(".wrap")?.appendChild(w);
+      setTimeout(()=>w.remove(), 520); }
+    if (this._countView !== view) { this._countView = view;
+      this.shadowRoot.querySelectorAll(".battpct,.big,.roofhead b,.val").forEach(el=>{
+        const m = el.textContent.trim().match(/^(-?\d[\d,]*(?:\.\d+)?)/); if(!m) return;
+        const target=parseFloat(m[1].replace(/,/g,"")); if(!isFinite(target)||target===0) return;
+        const dec=(m[1].split(".")[1]||"").length, suffix=el.textContent.trim().slice(m[1].length);
+        const t0=performance.now(), dur=750;
+        const step=(t)=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3);
+          if(el.isConnected) el.textContent=(target*e).toLocaleString("en-GB",{minimumFractionDigits:dec,maximumFractionDigits:dec})+suffix;
+          if(k<1 && el.isConnected) requestAnimationFrame(step); };
+        requestAnimationFrame(step); }); }
     if (!this._tick) this._tick = setInterval(() => {
       const el = this.shadowRoot?.querySelector(".clock");
       if (el) el.textContent = new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -819,7 +949,7 @@ class NewEraCard extends HTMLElement {
       wrapEl.addEventListener("touchstart", e=>{tx=e.touches[0].clientX;}, {passive:true});
       wrapEl.addEventListener("touchend", e=>{ if(tx===null) return; const dx=e.changedTouches[0].clientX-tx; tx=null;
         if (Math.abs(dx)<70) return;
-        const order=["overview","battery","octopus","cars","voice","system"];
+        const order=["overview","solar","battery","octopus","cars","voice","system"];
         const i=order.indexOf(this._view); const j=i+(dx<0?1:-1);
         if (j<0||j>=order.length) return;
         const link=this.shadowRoot.querySelector(`nav a[data-view="${order[j]}"]`);
@@ -832,10 +962,12 @@ class NewEraCard extends HTMLElement {
         const v = a.getAttribute("data-view");
         if (v === this._view) return;
         const inner = this.shadowRoot.querySelector(".inner");
-        if (inner) { const order=["overview","battery","octopus","cars","voice","system"];
+        const wrap0 = this.shadowRoot.querySelector(".wrap");
+        if (wrap0) { const w=document.createElement("div"); w.className="wipe wipe-in"; wrap0.appendChild(w); }
+        if (inner) { const order=["overview","solar","battery","octopus","cars","voice","system"];
           inner.classList.add(order.indexOf(v)>order.indexOf(this._view)?"leaving":"leaving-back"); }
         setTimeout(() => {
-          this._view = v; this._last = "";
+          this._view = v; this._last = ""; this._wipeOut = true;
           try { history.pushState(null, "", "/new-era-test/" + v + (/[?&]kiosk\b/.test(window.location.search) ? "?kiosk" : "")); } catch(_){}
           this.hass = this._hass;
           window.scrollTo(0,0);
